@@ -22,7 +22,8 @@
   </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>if (typeof window.lucide === "undefined") { var s = document.createElement("script"); s.src = "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"; s.onload = function(){ if (window.lucide) window.lucide.createIcons(); }; document.head.appendChild(s); }</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
@@ -431,22 +432,22 @@
     <!-- Main Workspace Column -->
     <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
       <!-- Top Bar (Adaptive Mobile + Desktop) -->
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 py-2.5">
-        <div class="flex items-center justify-between gap-3">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 lg:px-6 py-2">
+        <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div id="mobile-brand-logo" class="lg:hidden w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 flex items-center justify-center font-extrabold text-[11px] tracking-wider overflow-hidden shrink-0">
               SP
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <h2 id="page-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Owner Command Center</h2>
+                <h2 id="page-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Sales &amp; GST Billing</h2>
                 <span id="daylock-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>SHIFT OPEN
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 truncate">
-                <span id="live-ist-clock" class="font-mono-num">15-Dec-2026 • IST</span>
-                <span id="header-plant-loc" class="hidden sm:inline"> • StonePulse Cloud</span>
+              <p class="hidden lg:block text-[11px] text-slate-500 truncate">
+                <span id="live-ist-clock" class="font-mono-num"></span>
+                <span id="header-plant-loc"> • StonePulse Cloud</span>
               </p>
             </div>
           </div>
@@ -456,18 +457,6 @@
             <div id="header-barrier-pill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200">
               <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
               <span>Barrier: LOCKED</span>
-            </div>
-
-            <!-- Mobile Offline / Queue Badge -->
-            <button id="mobile-sync-btn" type="button" class="lg:hidden flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700">
-              <span id="mobile-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="mobile-sync-text">Online</span>
-            </button>
-
-            <!-- Mobile Read-Only Signed-In Badge -->
-            <div class="lg:hidden flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-400 select-none" title="Account switching disabled">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-              <span id="mobile-role-short">Owner</span>
             </div>
 
             <!-- Expanding Quick Search (Unrolls icon into live search across Invoices, Vehicles & Tickets) -->
@@ -502,6 +491,21 @@
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span>Sync Outbox</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Mobile Sub-Bar: Full Live Date/Time + Sync & Role Badges (Zero Truncation) -->
+        <div class="lg:hidden mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span id="mobile-ist-clock" class="font-mono-num text-[11px] font-semibold text-slate-600 whitespace-nowrap"></span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="mobile-sync-btn" type="button" class="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-slate-50 text-slate-700">
+              <span id="mobile-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="mobile-sync-text">Online</span>
+            </button>
+            <div class="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-amber-400 select-none" title="Account switching disabled">
+              <i data-lucide="shield-check" class="w-3 h-3"></i>
+              <span id="mobile-role-short">Owner</span>
+            </div>
           </div>
         </div>
       </header>
@@ -822,7 +826,7 @@
       tickets: [
         {
           id: 'WB-20261215-0042',
-          date: '15-Dec-2026',
+          date: todayISTDate(),
           shift: 'DAY SHIFT (S1)',
           mode: 'OUTWARD',
           vehicleId: 'V-01',
@@ -852,7 +856,7 @@
         },
         {
           id: 'WB-20261215-0043',
-          date: '15-Dec-2026',
+          date: todayISTDate(),
           shift: 'DAY SHIFT (S1)',
           mode: 'OUTWARD',
           vehicleId: 'V-03',
@@ -882,7 +886,7 @@
         },
         {
           id: 'WB-20261215-0044',
-          date: '15-Dec-2026',
+          date: todayISTDate(),
           shift: 'DAY SHIFT (S1)',
           mode: 'OUTWARD',
           vehicleId: 'V-04',
@@ -912,7 +916,7 @@
         },
         {
           id: 'WB-20261215-0045',
-          date: '15-Dec-2026',
+          date: todayISTDate(),
           shift: 'DAY SHIFT (S1)',
           mode: 'OUTWARD',
           vehicleId: 'V-02',
@@ -945,7 +949,7 @@
         {
           invoiceNo: 'NSC/26-27/04819',
           paymentSlipNo: 'PAY-20261215-04819',
-          date: '15-Dec-2026',
+          date: todayISTDate(),
           ticketId: 'WB-20261215-0042',
           partyId: 'P-01',
           vehicleId: 'V-01',
@@ -1400,6 +1404,20 @@ alter publication supabase_realtime add table public.erp_store;`;
     return 'SHA256:' + hex.slice(0, 4) + '...' + hex.slice(4);
   }
 
+  function todayISTDate() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'
+      }).formatToParts(new Date());
+      const d = parts.find(p => p.type === 'day')?.value || '01';
+      const m = parts.find(p => p.type === 'month')?.value || 'Jan';
+      const y = parts.find(p => p.type === 'year')?.value || '2026';
+      return `${d}-${m}-${y}`;
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
   function nowISTTime() {
     const d = new Date();
     return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).toUpperCase() + ' IST';
@@ -1516,7 +1534,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       void dlg.offsetWidth;
       dlg.style.animation = '';
     }
-    lucide.createIcons();
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function closeModal() {
@@ -1683,7 +1701,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     renderActiveModule();
     triggerSkeletonHandoff(document.getElementById('app-main'));
     initDynamicInteractions();
-    lucide.createIcons();
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function switchTab(tabId) {
@@ -2230,7 +2248,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       const v = getVehicle(state.wbSim.selectedVehicleId);
       if (v) state.wbSim.liveWeightKg = v.baselineTareKg + 30;
       renderActiveModule();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
     });
     document.getElementById('wb-mode-p2').addEventListener('click', () => {
       state.wbSim.mode = 'PASS2';
@@ -2240,7 +2258,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         state.wbSim.liveWeightKg = open.pass1Kg + 24800;
       }
       renderActiveModule();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
     });
     document.getElementById('wb-sim-read').addEventListener('click', () => {
       if (!state.wbSim.hardwareOnline) {
@@ -2258,7 +2276,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       }
       state.wbSim.stable = true;
       renderActiveModule();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
       showToast(`RS-232 Stable Weight Locked: ${formatInt(state.wbSim.liveWeightKg)} kg`, 'emerald');
     });
     document.getElementById('wb-sim-fraud').addEventListener('click', () => {
@@ -2266,7 +2284,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       const v = getVehicle(state.wbSim.selectedVehicleId);
       state.wbSim.liveWeightKg = (v ? v.baselineTareKg : 11380) + 320;
       renderActiveModule();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
       showToast('Simulated +320 kg ballast/water-tank tare deviation!', 'amber');
     });
     document.getElementById('wb-sim-rfid').addEventListener('click', () => {
@@ -2280,7 +2298,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       state.wbSim.selectedPartyId = pick.partyId;
       state.wbSim.liveWeightKg = pick.baselineTareKg + 25;
       renderActiveModule();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
       showToast(`Auto-matched ${pick.regNo} (${pick.rfidTag})`, 'emerald');
     });
     document.getElementById('wb-sim-disconnect').addEventListener('click', () => {
@@ -2289,7 +2307,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         addAudit('WEIGHBRIDGE_OFFLINE', 'RS-232 digital indicator disconnected. Entered flagged offline queue.', 'critical');
       }
       renderActiveModule();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
     });
 
     const vSel = document.getElementById('wb-vehicle');
@@ -2302,7 +2320,7 @@ alter publication supabase_realtime add table public.erp_store;`;
           state.wbSim.liveWeightKg = v.baselineTareKg + 20;
         }
         renderActiveModule();
-        lucide.createIcons();
+        if (window.lucide) window.lucide.createIcons();
       });
     }
     const pSel = document.getElementById('wb-party');
@@ -2340,7 +2358,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         const id = `WB-20261215-00${nextNum}`;
         const newTicket = {
           id,
-          date: '15-Dec-2026',
+          date: todayISTDate(),
           shift: 'DAY SHIFT (S1)',
           mode: mat.id === 'boulder' ? 'INWARD' : 'OUTWARD',
           vehicleId: v.id,
@@ -2385,7 +2403,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         const t = state.tickets.find(x => x.id === e.target.value);
         if (t) state.wbSim.liveWeightKg = t.pass1Kg + 24500;
         renderActiveModule();
-        lucide.createIcons();
+        if (window.lucide) window.lucide.createIcons();
       });
     }
 
@@ -2868,7 +2886,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     const ewayBillNo = grandTotal > (state.settings.ewayThreshold || 50000) ? 'EWB-2910' + Math.floor(100000 + Math.random() * 899999) : null;
 
     const inv = {
-      invoiceNo, paymentSlipNo, date: '15-Dec-2026',
+      invoiceNo, paymentSlipNo, date: todayISTDate(),
       ticketId: t.id, partyId: t.partyId, vehicleId: t.vehicleId, materialId: t.materialId,
       qtyMt: t.netMt, ratePerMt: rate, materialAmount: matAmt,
       royaltyIncluded: state.settings.royaltyEnabled, royaltyRate: state.settings.royaltyRatePerMt, royaltyAmount: royAmt,
@@ -3844,7 +3862,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       btn.addEventListener('click', () => {
         state.settingsSubTab = btn.dataset.setTab;
         renderActiveModule();
-        lucide.createIcons();
+        if (window.lucide) window.lucide.createIcons();
       });
     });
 
@@ -4194,7 +4212,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         state.settings.digestCadence = e.target.value;
         saveState();
         renderActiveModule();
-        lucide.createIcons();
+        if (window.lucide) window.lucide.createIcons();
       });
     }
     const digSaveBtn = document.getElementById('dig-save-prefs');
@@ -5310,7 +5328,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       document.getElementById('lock-screen').classList.add('hidden');
       document.getElementById('super-admin-screen').classList.remove('hidden');
       renderSuperAdminList();
-      lucide.createIcons();
+      if (window.lucide) window.lucide.createIcons();
       return;
     }
 
@@ -5328,7 +5346,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     document.getElementById('lock-screen').classList.add('hidden');
     document.getElementById('super-admin-screen').classList.remove('hidden');
     renderSuperAdminList();
-    lucide.createIcons();
+    if (window.lucide) window.lucide.createIcons();
   });
 
   document.getElementById('super-signout-btn').addEventListener('click', () => {
@@ -5354,7 +5372,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       fresh.tickets = []; fresh.invoices = []; fresh.fuelLogs = []; fresh.attendance = []; fresh.pettyCash = [];
       fresh.auditTrail = [{ id: 'AUD-001', time: nowISTTime(), actor: 'System Provisioning', type: 'CRUSHER_CREATED', detail: `Isolated workspace provisioned for ${name} (${code}).`, severity: 'info' }];
       const { activeTab, settingsSubTab, currentRole, currentStaffId, isOffline, ...initialPayload } = fresh;
-      const eRes = await callEdgeApi('super_create_crusher', { code, name, ownerName, ownerEmpId, ownerPin, createdAt: '16-Dec-2026', initialPayload });
+      const eRes = await callEdgeApi('super_create_crusher', { code, name, ownerName, ownerEmpId, ownerPin, createdAt: todayISTDate(), initialPayload });
       if (!eRes.ok) { showToast(eRes.error || 'Failed to provision crusher.', 'rose'); return; }
       if (eRes.registry) {
         try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify({ superAdminId: eRes.registry.superAdminId, superAdminPin: '', crushers: eRes.registry.crushers || [] })); } catch (e) {}
@@ -5376,7 +5394,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       return;
     }
 
-    reg.crushers.push({ code, name, ownerEmpId, empIds: [ownerEmpId], active: true, createdAt: '16-Dec-2026' });
+    reg.crushers.push({ code, name, ownerEmpId, empIds: [ownerEmpId], active: true, createdAt: todayISTDate() });
     saveSuperRegistry(reg);
 
     // Seed isolated blank tenant state with ONLY the initial Owner account (no Super-Admin backdoor)
@@ -5569,8 +5587,11 @@ alter publication supabase_realtime add table public.erp_store;`;
   }
 
   function updateClock() {
+    const stamp = `${todayISTDate()} • ${nowISTTime()}`;
     const el = document.getElementById('live-ist-clock');
-    if (el) el.textContent = `15-Dec-2026 • ${nowISTTime()}`;
+    if (el) el.textContent = stamp;
+    const mel = document.getElementById('mobile-ist-clock');
+    if (mel) mel.textContent = stamp;
   }
   setInterval(updateClock, 1000);
 
@@ -5948,7 +5969,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         document.getElementById('super-admin-screen').classList.remove('hidden');
         await syncSuperRegistryFromCloud();
         renderSuperAdminList();
-        lucide.createIcons();
+        if (window.lucide) window.lucide.createIcons();
         return;
       }
       clearLocalSession();
