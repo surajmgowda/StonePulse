@@ -13,6 +13,13 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="./config.js"></script>
+    <script>
+    window.__deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      window.__deferredInstallPrompt = e;
+    });
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -102,8 +109,8 @@
       <!-- Crusher Owner / Staff Login Form -->
       <div id="auth-panel-crusher">
         <div id="lock-crusher-wrap">
-          <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-crusher-input">Crusher Code</label>
-          <input id="lock-crusher-input" type="text" autocomplete="off" value="" placeholder="Enter crusher code" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-crusher-input">Crusher ID / Code</label>
+          <input id="lock-crusher-input" type="text" autocomplete="off" value="" placeholder="Enter crusher ID" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
         <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-empid-input">Employee ID</label>
         <input id="lock-empid-input" type="text" autocomplete="off" value="" placeholder="Enter employee ID" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -209,7 +216,7 @@
       <div class="px-5 py-4 border-b border-slate-800">
         <div class="flex items-center gap-3">
           <div id="desktop-brand-logo" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center font-extrabold text-xs tracking-wider overflow-hidden shrink-0">
-            NS
+            SP
           </div>
           <div class="min-w-0">
             <h1 id="sidebar-brand-name" class="text-sm font-extrabold tracking-tight text-white truncate">STONEPULSE ERP</h1>
@@ -271,8 +278,8 @@
       <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 py-2.5">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div id="mobile-brand-logo" class="lg:hidden w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 flex items-center justify-center font-extrabold text-xs tracking-wider overflow-hidden shrink-0">
-              NS
+            <div id="mobile-brand-logo" class="lg:hidden w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 flex items-center justify-center font-extrabold text-[11px] tracking-wider overflow-hidden shrink-0">
+              SP
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -288,7 +295,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <!-- Boom Barrier Status Pill -->
             <div id="header-barrier-pill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200">
               <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
@@ -296,31 +303,30 @@
             </div>
 
             <!-- Mobile Offline / Queue Badge -->
-            <button id="mobile-sync-btn" type="button" class="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700">
+            <button id="mobile-sync-btn" type="button" class="lg:hidden flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-700">
               <span id="mobile-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span id="mobile-sync-text">Online</span>
             </button>
 
             <!-- Mobile Read-Only Signed-In Badge -->
-            <div class="lg:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-amber-400 select-none" title="Account switching disabled">
+            <div class="lg:hidden flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-400 select-none" title="Account switching disabled">
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
               <span id="mobile-role-short">Owner</span>
             </div>
 
             <!-- Self-Service Change My PIN Button (Visible to All Logged-In Staff & Owner) -->
-            <button id="header-my-pin-btn" type="button" title="Change My PIN / Password" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-700 transition">
+            <button id="header-my-pin-btn" type="button" title="Change My PIN / Password" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-700 transition">
               <i data-lucide="key-round" class="w-4 h-4"></i>
             </button>
 
-            <!-- Native PWA Install Button -->
-            <button id="pwa-install-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-xs">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">Install App</span>
-              <span class="sm:hidden">Install</span>
+            <!-- Install App Button (Icon-only on mobile to prevent header overlap) -->
+            <button id="pwa-install-btn" type="button" title="Install StonePulse App" class="inline-flex items-center justify-center gap-1.5 w-8 h-8 sm:w-auto sm:px-2.5 sm:h-9 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Install</span>
             </button>
 
             <!-- Quick Settings Button (Visible to Owner) -->
-            <button id="header-settings-btn" type="button" title="System Settings" class="hidden items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-700 transition">
+            <button id="header-settings-btn" type="button" title="System Settings" class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-700 transition">
               <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
 
@@ -341,17 +347,17 @@
   <!-- Native Mobile Bottom Tab Bar -->
   <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] safe-bottom">
     <div class="grid grid-cols-5 h-16">
-      <button data-tab="command" type="button" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-        <span>Command</span>
+      <button data-tab="billing" type="button" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+        <i data-lucide="receipt-indian-rupee" class="w-5 h-5"></i>
+        <span>Sales</span>
       </button>
       <button data-tab="weighbridge" type="button" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="scale" class="w-5 h-5"></i>
         <span>Weigh</span>
       </button>
-      <button data-tab="billing" type="button" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
-        <i data-lucide="receipt-indian-rupee" class="w-5 h-5"></i>
-        <span>Billing</span>
+      <button data-tab="fleet" type="button" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+        <i data-lucide="truck" class="w-5 h-5"></i>
+        <span>Fleet</span>
       </button>
       <button data-tab="fuel" type="button" class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="fuel" class="w-5 h-5"></i>
@@ -443,11 +449,11 @@
     const btnLabel = document.getElementById('unlock-btn-label');
     const unbindBtn = document.getElementById('unbind-crusher-btn');
 
+    if (crusherWrap) crusherWrap.classList.remove('hidden');
     if (boundCrusherCode) {
       if (tabs) tabs.classList.add('hidden');
       if (superPanel) superPanel.classList.add('hidden');
       if (crusherPanel) crusherPanel.classList.remove('hidden');
-      if (crusherWrap) crusherWrap.classList.add('hidden');
       if (titleEl) titleEl.textContent = 'Staff & Owner Sign In';
       if (btnLabel) btnLabel.textContent = 'Sign In';
       if (unbindBtn) unbindBtn.classList.remove('hidden');
@@ -486,13 +492,12 @@
   ];
 
   const NAV_ITEMS = [
-    { id: 'command', label: 'Command Center', icon: 'layout-dashboard', badgeKey: 'alerts' },
+    { id: 'billing', label: 'Sales & GST Billing', icon: 'receipt-indian-rupee', badgeKey: 'unbilled' },
     { id: 'weighbridge', label: 'Weighbridge Gate', icon: 'scale', badgeKey: 'openTickets' },
-    { id: 'billing', label: 'GST Billing & Credit', icon: 'receipt-indian-rupee', badgeKey: 'unbilled' },
     { id: 'fleet', label: 'Fleet & Compliance', icon: 'truck', badgeKey: 'expiring' },
     { id: 'fuel', label: 'Fuel & Tank Audit', icon: 'fuel', badgeKey: 'fuelAlerts' },
     { id: 'hr', label: 'Geo-Attendance & Tips', icon: 'map-pin-check', badgeKey: null },
-    { id: 'settings', label: 'Settings', icon: 'settings', badgeKey: null },
+    { id: 'settings', label: 'Settings & Command Center', icon: 'settings', badgeKey: 'alerts' },
     { id: 'audit', label: 'Tamper Audit Trail', icon: 'shield-check', badgeKey: null }
   ];
 
@@ -510,7 +515,7 @@
 
   function createDefaultState() {
     return {
-      activeTab: 'command',
+      activeTab: 'billing',
       currentRole: 'owner',
       currentStaffId: 'STF-01',
       company: {
@@ -561,6 +566,8 @@
         customDigestTimes: '06:00, 12:00, 18:00, 00:00',
         ownerWhatsapp: '+91-98450-11001',
         ownerEmail: '',
+        autoDigestEnabled: true,
+        digestWebhookUrl: '',
         vpnAllowlistEnabled: true,
         vpnAllowlistIp: '103.42.88.14/32, 10.8.0.0/24',
         sessionTimeoutMin: 15,
@@ -2043,8 +2050,76 @@ alter publication supabase_realtime add table public.erp_store;`;
   // -------------------------------------------------------------------------
   function renderBilling(container) {
     const unbilled = state.tickets.filter(t => t.status === 'COMPLETED_UNBILLED');
+    const firstMat = state.materials[0] || { id: 'msand', baseRate: 1230, densityCftPerMt: 22.0 };
 
     container.innerHTML = `
+      <!-- Direct Sale & Instant GST Invoice (Owner / Manager / Billing) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-extrabold flex items-center gap-2">
+              <i data-lucide="shopping-cart" class="w-4 h-4 text-amber-400"></i>
+              <span>Direct Sale &amp; Instant GST Invoice</span>
+            </h4>
+            <p class="text-[11px] text-slate-300">Create a cash, UPI, or credit sale directly (available to Owner, Manager, and Billing staff).</p>
+          </div>
+          <span id="ds-live-total" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-num text-xs font-extrabold">Est: ₹0</span>
+        </div>
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-party">Buyer / Party</label>
+            <select id="ds-party" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 bg-white font-semibold">
+              <option value="__WALKIN__">Walk-In Cash Buyer</option>
+              ${state.parties.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+            </select>
+          </div>
+          <div id="ds-walkin-wrap">
+            <label class="block font-bold text-slate-700 mb-1" for="ds-walkin-name">Buyer Name</label>
+            <input id="ds-walkin-name" type="text" placeholder="Enter buyer / customer name" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-vehicle">Vehicle No.</label>
+            <input id="ds-vehicle" type="text" list="ds-vehicle-list" placeholder="e.g. KA-05-MN-7842" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase font-semibold" />
+            <datalist id="ds-vehicle-list">
+              ${state.vehicles.map(v => `<option value="${v.regNo}"></option>`).join('')}
+            </datalist>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-material">Material Grade</label>
+            <select id="ds-material" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 bg-white font-semibold">
+              ${state.materials.map(m => `<option value="${m.id}">${m.name} (₹${m.baseRate}/MT)</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-qty">Quantity (MT)</label>
+            <input id="ds-qty" type="number" min="0.1" step="0.1" placeholder="e.g. 18.5" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-rate">Rate / MT (₹)</label>
+            <input id="ds-rate" type="number" min="1" step="1" value="${firstMat.baseRate}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-mode">Payment Mode</label>
+            <select id="ds-mode" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 bg-white font-semibold">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Credit">Credit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="ds-tip">Driver Tip (₹, Optional)</label>
+            <input id="ds-tip" type="number" min="0" step="10" placeholder="0" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+          </div>
+        </div>
+        <div class="px-4 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <span id="ds-cft-preview" class="text-xs text-slate-500 font-mono-num">CFT: 0 &bull; GST 5% included</span>
+          <button id="ds-submit-btn" type="button" class="min-h-[42px] px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-2 transition shadow-xs">
+            <i data-lucide="receipt-indian-rupee" class="w-4 h-4"></i>
+            <span>Complete Sale &amp; Print Invoice</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Unbilled Queue (One-Click Slip-to-Invoice) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -2195,6 +2270,149 @@ alter publication supabase_realtime add table public.erp_store;`;
     `;
 
     // Bindings
+    // Direct Sale live calculator & submit handler
+    const dsParty = document.getElementById('ds-party');
+    const dsWalkinWrap = document.getElementById('ds-walkin-wrap');
+    const dsWalkinName = document.getElementById('ds-walkin-name');
+    const dsVehicle = document.getElementById('ds-vehicle');
+    const dsMaterial = document.getElementById('ds-material');
+    const dsQty = document.getElementById('ds-qty');
+    const dsRate = document.getElementById('ds-rate');
+    const dsMode = document.getElementById('ds-mode');
+    const dsTip = document.getElementById('ds-tip');
+    const dsLiveTotal = document.getElementById('ds-live-total');
+    const dsCftPreview = document.getElementById('ds-cft-preview');
+
+    function updateDirectSalePreview() {
+      const mat = getMaterial(dsMaterial.value) || state.materials[0];
+      const qty = Math.max(0, Number(dsQty.value || 0));
+      const rate = Math.max(0, Number(dsRate.value || 0));
+      const tip = Math.max(0, Number(dsTip.value || 0));
+      const cft = Math.round(qty * (mat ? mat.densityCftPerMt : 22));
+      const matAmt = Math.round(qty * rate);
+      const royAmt = state.settings.royaltyEnabled ? Math.round(qty * state.settings.royaltyRatePerMt) : 0;
+      const taxable = matAmt + royAmt;
+      const gstAmt = Math.round(taxable * ((mat ? mat.gstRate : 5) / 100));
+      const waiver = state.settings.gstWaiverEnabled ? gstAmt : 0;
+      const grand = taxable + gstAmt - waiver + tip;
+      if (dsLiveTotal) dsLiveTotal.textContent = 'Est: ' + fmtINR(grand);
+      if (dsCftPreview) dsCftPreview.textContent = `CFT: ${cft} • Taxable: ${fmtINR(taxable)} • GST: ${fmtINR(gstAmt - waiver)}`;
+    }
+
+    if (dsParty) {
+      dsParty.addEventListener('change', () => {
+        const isWalkin = dsParty.value === '__WALKIN__';
+        if (dsWalkinWrap) dsWalkinWrap.classList.toggle('hidden', !isWalkin);
+        const p = !isWalkin ? getParty(dsParty.value) : null;
+        const mat = getMaterial(dsMaterial.value);
+        if (mat) dsRate.value = (mat.baseRate || 0) + (p ? (p.rateAdj || 0) : 0);
+        updateDirectSalePreview();
+      });
+    }
+    if (dsMaterial) {
+      dsMaterial.addEventListener('change', () => {
+        const p = dsParty.value !== '__WALKIN__' ? getParty(dsParty.value) : null;
+        const mat = getMaterial(dsMaterial.value);
+        if (mat) dsRate.value = (mat.baseRate || 0) + (p ? (p.rateAdj || 0) : 0);
+        updateDirectSalePreview();
+      });
+    }
+    [dsQty, dsRate, dsTip].forEach(el => { if (el) el.addEventListener('input', updateDirectSalePreview); });
+    updateDirectSalePreview();
+
+    const dsSubmitBtn = document.getElementById('ds-submit-btn');
+    if (dsSubmitBtn) {
+      dsSubmitBtn.addEventListener('click', () => {
+        if (state.dayLocked) { showToast('EOD Day-Lock is active. Unlock in Settings to bill.', 'rose'); return; }
+        const qty = Number(dsQty.value || 0);
+        const rate = Number(dsRate.value || 0);
+        const tip = Math.max(0, Number(dsTip.value || 0));
+        const vehReg = (dsVehicle.value || '').trim().toUpperCase() || 'DIRECT-PICKUP';
+        const mat = getMaterial(dsMaterial.value) || state.materials[0];
+        if (qty <= 0 || rate <= 0) { showToast('Enter a valid Quantity (MT) and Rate.', 'rose'); return; }
+
+        const isWalkin = dsParty.value === '__WALKIN__';
+        const partyObj = !isWalkin ? getParty(dsParty.value) : null;
+        const buyerName = isWalkin ? ((dsWalkinName.value || '').trim() || 'Walk-In Cash Buyer') : (partyObj ? partyObj.name : 'Buyer');
+        const payMode = dsMode.value || 'Cash';
+        if (isWalkin && payMode === 'Credit') { showToast('Credit sales require selecting a registered party.', 'rose'); return; }
+
+        const cft = Math.round(qty * (mat ? mat.densityCftPerMt : 22));
+        const matAmt = Math.round(qty * rate);
+        const royAmt = state.settings.royaltyEnabled ? Math.round(qty * state.settings.royaltyRatePerMt) : 0;
+        const taxable = matAmt + royAmt;
+        const gstAmt = Math.round(taxable * ((mat ? mat.gstRate : 5) / 100));
+        const waiver = state.settings.gstWaiverEnabled ? gstAmt : 0;
+        const grandTotal = taxable + gstAmt - waiver + tip;
+        const interState = partyObj && partyObj.stateCode !== getCompany().stateCode;
+        const needsEway = grandTotal > (state.settings.ewayThreshold || 50000);
+
+        const role = getRoleObj();
+        const tId = 'DS-' + Date.now().toString().slice(-6);
+        const invNo = (state.settings.invoicePrefix || 'SP/26-27/') + String(1000 + state.invoices.length + 1);
+
+        state.tickets.unshift({
+          id: tId,
+          vehicleId: (state.vehicles.find(v => v.regNo.toUpperCase() === vehReg) || {}).id || '',
+          vehicleReg: vehReg,
+          partyId: partyObj ? partyObj.id : '',
+          partyName: buyerName,
+          materialId: mat.id,
+          tareKg: 0,
+          grossKg: Math.round(qty * 1000),
+          netKg: Math.round(qty * 1000),
+          netMt: Number(qty.toFixed(2)),
+          netCft: cft,
+          pass1Time: nowISTTime(),
+          pass2Time: nowISTTime(),
+          status: 'BILLED',
+          operator: `${role.user} (${role.empId})`,
+          tareVariancePct: 0,
+          tareVarianceKg: 0,
+          tareFlagged: false,
+          overrideBy: null
+        });
+
+        const newInv = {
+          id: invNo,
+          ticketId: tId,
+          date: new Date().toLocaleDateString('en-IN'),
+          time: nowISTTime(),
+          partyId: partyObj ? partyObj.id : '',
+          partyName: buyerName,
+          partyGstin: partyObj ? partyObj.gstin : 'UNREGISTERED',
+          vehicleReg: vehReg,
+          materialName: mat.name,
+          hsn: mat.hsn,
+          netMt: Number(qty.toFixed(2)),
+          netCft: cft,
+          rate,
+          materialAmt: matAmt,
+          royaltyAmt: royAmt,
+          taxableAmt: taxable,
+          gstType: interState ? 'IGST 5%' : 'CGST 2.5% + SGST 2.5%',
+          gstAmt: gstAmt - waiver,
+          gstWaiver: waiver,
+          driverTip: tip,
+          grandTotal,
+          paymentMode: payMode,
+          ewayBillNo: needsEway ? ('EWB-' + Math.floor(100000000000 + Math.random() * 899999999999)) : null,
+          billedBy: `${role.user} (${role.empId})`
+        };
+        state.invoices.unshift(newInv);
+        if (partyObj && payMode === 'Credit') {
+          partyObj.outstanding = Number(partyObj.outstanding || 0) + grandTotal;
+        }
+        state.boomBarrierUnlocked = true;
+        state.boomBarrierReason = `Direct Sale ${invNo} Cleared`;
+        addAudit('DIRECT_SALE', `${role.user} (${role.empId}) completed direct ${payMode} sale ${invNo} to ${buyerName} (${qty.toFixed(2)} MT ${mat.name}, ${fmtINR(grandTotal)}).`);
+        saveState();
+        renderShell();
+        showToast(`Sale ${invNo} created (${fmtINR(grandTotal)})!`, 'emerald');
+        openSlipBModal(newInv.id);
+      });
+    }
+
     document.getElementById('bill-export-csv').addEventListener('click', exportGstr1Csv);
     document.querySelectorAll('[data-tip-ticket]').forEach(inp => {
       inp.addEventListener('input', () => {
@@ -2771,6 +2989,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     const sub = state.settingsSubTab || 'company';
 
     const tabs = [
+      { id: 'command', label: 'Command Center', icon: 'layout-dashboard' },
       { id: 'company', label: 'Company & Logo', icon: 'building-2' },
       { id: 'rates', label: 'Rates & Tax', icon: 'indian-rupee' },
       { id: 'hardware', label: 'Hardware & Gate', icon: 'cpu' },
@@ -2781,19 +3000,21 @@ alter publication supabase_realtime add table public.erp_store;`;
 
     let tabBody = '';
 
-    if (sub === 'company') {
+    if (sub === 'command') {
+      tabBody = `<div id="settings-command-host" class="space-y-5"></div>`;
+    } else if (sub === 'company') {
       tabBody = `
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-200 text-amber-400 flex items-center justify-center font-extrabold text-lg overflow-hidden shrink-0">
-              ${s.customLogoDataUrl ? `<img src="${s.customLogoDataUrl}" alt="Company Logo" class="w-full h-full object-cover" />` : 'NS'}
+              ${s.customLogoDataUrl ? `<img src="${s.customLogoDataUrl}" alt="Company Logo" class="w-full h-full object-cover" />` : 'SP'}
             </div>
             <div>
               <div class="flex items-center gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">Custom Company Logo (Owner-Controlled)</h4>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.customLogoDataUrl ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${s.customLogoDataUrl ? 'UPLOADED' : 'NOT SET'}</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">Upload the Male Mahadeshwara / company logo photo directly. Automatically appears in app headers and printed Slips A &amp; B.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Upload your company logo photo directly. Automatically appears in app headers and printed Slips A &amp; B.</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -2812,7 +3033,7 @@ alter publication supabase_realtime add table public.erp_store;`;
               <h4 class="text-sm font-extrabold text-slate-900">Direct Crusher App Link (Staff PWA Install)</h4>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${boundCrusherCode === activeCrusherCode ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${boundCrusherCode === activeCrusherCode ? 'THIS DEVICE BOUND' : 'SHAREABLE'}</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Share this link with your staff. Installing StonePulse from this link locks the app directly to your unit's Employee ID &amp; PIN login screen.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Share this link with your staff. Installing StonePulse from this link locks the app to your unit while still requiring Crusher ID, Employee ID &amp; PIN on every login.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button id="copy-direct-crusher-link" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 transition">
@@ -3121,6 +3342,10 @@ alter publication supabase_realtime add table public.erp_store;`;
               <label class="block font-bold text-slate-700 mb-1" for="dig-email">Owner / CA Email Digest</label>
               <input id="dig-email" type="email" value="${s.ownerEmail || ''}" placeholder="owner@example.com" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" />
             </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1" for="dig-webhook">Optional WhatsApp / Automation Webhook URL (Auto 6-Hourly Cloud Digest)</label>
+              <input id="dig-webhook" type="url" value="${s.digestWebhookUrl || ''}" placeholder="https://hook.example.com/... (optional)" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+            </div>
           </div>
           <div class="pt-2 flex flex-wrap gap-2">
             <button id="set-preview-digest" type="button" class="flex-1 min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">Preview &amp; Dispatch Digest Now</button>
@@ -3231,6 +3456,11 @@ alter publication supabase_realtime add table public.erp_store;`;
       </div>
       <div class="space-y-5">${tabBody}</div>
     `;
+
+    if (sub === 'command') {
+      const cmdHost = document.getElementById('settings-command-host');
+      if (cmdHost) renderCommandCenter(cmdHost);
+    }
 
     document.querySelectorAll('[data-set-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3575,6 +3805,8 @@ alter publication supabase_realtime add table public.erp_store;`;
         if (ct) state.settings.customDigestTimes = ct.value.trim();
         state.settings.ownerWhatsapp = document.getElementById('dig-wa').value.trim();
         state.settings.ownerEmail = document.getElementById('dig-email').value.trim();
+        const whEl = document.getElementById('dig-webhook');
+        if (whEl) state.settings.digestWebhookUrl = whEl.value.trim();
         addAudit('DIGEST_PREFS_UPDATED', `Digest schedule set to ${state.settings.digestCadence} + EOD ${state.settings.eodTime} IST.`);
         saveState();
         showToast('Digest & EOD preferences saved!', 'emerald');
@@ -4207,7 +4439,7 @@ alter publication supabase_realtime add table public.erp_store;`;
   function openMobileMoreSheet() {
     const role = getRoleObj();
     const extraTabs = [
-      { id: 'fleet', label: 'Fleet Master & Permits', icon: 'truck' },
+      { id: 'command', label: 'Command Center (KPIs & Digests)', icon: 'layout-dashboard' },
       { id: 'hr', label: 'Geo-Attendance & Driver Tips', icon: 'map-pin-check' },
       { id: 'settings', label: 'Owner Settings & EOD Day-Lock', icon: 'sliders-horizontal' },
       { id: 'audit', label: 'Tamper Audit Trail', icon: 'shield-check' }
@@ -4512,15 +4744,24 @@ alter publication supabase_realtime add table public.erp_store;`;
     });
   }
 
-  // Crusher Sign-In (Multi-Crusher + Bound Single-Crusher Direct Mode)
+  // Crusher Sign-In (Always requires Crusher ID + Employee ID + PIN, even on direct unit links)
+  ['lock-crusher-input', 'lock-empid-input', 'lock-pin-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('unlock-btn').click(); });
+  });
   document.getElementById('unlock-btn').addEventListener('click', async () => {
-    const crusherCode = (boundCrusherCode || document.getElementById('lock-crusher-input').value.trim()).toUpperCase();
+    const crusherCode = document.getElementById('lock-crusher-input').value.trim().toUpperCase();
     const empId = document.getElementById('lock-empid-input').value.trim().toUpperCase();
     const pin = document.getElementById('lock-pin-input').value.trim();
     const err = document.getElementById('lock-error');
 
     if (!crusherCode || !empId || !pin) {
-      err.textContent = boundCrusherCode ? 'Enter Employee ID and PIN.' : 'Enter Crusher Code, Employee ID, and PIN.';
+      err.textContent = 'Enter Crusher ID, Employee ID, and PIN.';
+      err.classList.remove('hidden');
+      return;
+    }
+    if (boundCrusherCode && crusherCode !== boundCrusherCode) {
+      err.textContent = 'Invalid Crusher ID for this unit link.';
       err.classList.remove('hidden');
       return;
     }
@@ -4822,58 +5063,81 @@ alter publication supabase_realtime add table public.erp_store;`;
   document.getElementById('lock-screen').classList.remove('hidden');
   renderShell();
   initSupabaseSync(false);
-})();
 
-  // PWA Service Worker & Native Install Prompt (Always works on Android, iOS, Desktop)
-  let deferredInstallPrompt = null;
+  // PWA Service Worker & Native Install Prompt (Inside IIFE so all state/modal helpers are in scope)
+  let deferredInstallPrompt = window.__deferredInstallPrompt || null;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (isStandalone) {
+  function hideInstallButtons() {
     const b1 = document.getElementById('pwa-install-btn');
     const b2 = document.getElementById('lock-install-btn');
     if (b1) b1.classList.add('hidden');
     if (b2) b2.classList.add('hidden');
   }
+  if (isStandalone) hideInstallButtons();
+
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const registerSW = () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
         if (reg && reg.update) reg.update();
       }).catch(() => {});
-    });
+    };
+    if (document.readyState === 'complete') registerSW();
+    else window.addEventListener('load', registerSW);
   }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
+    window.__deferredInstallPrompt = e;
   });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    window.__deferredInstallPrompt = null;
+    hideInstallButtons();
+    showToast('StonePulse installed on your device!', 'emerald');
+  });
+
   async function triggerPwaInstall() {
-    if (activeCrusherCode && isAuthenticated) {
-      boundCrusherCode = activeCrusherCode;
-      try { localStorage.setItem(BOUND_CRUSHER_KEY, boundCrusherCode); } catch (e) {}
-      applyLoginBindingUI();
-    }
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice && choice.outcome === 'accepted') {
-        showToast('StonePulse installed!', 'emerald');
+    try {
+      if (activeCrusherCode && isAuthenticated) {
+        boundCrusherCode = activeCrusherCode;
+        try { localStorage.setItem(BOUND_CRUSHER_KEY, boundCrusherCode); } catch (e) {}
+        applyLoginBindingUI();
       }
-      deferredInstallPrompt = null;
-      return;
-    }
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    openModal('Install StonePulse App', `
-      <div class="space-y-3 text-xs text-slate-700">
-        ${isIOS
-          ? '<p><strong>On iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon at the bottom of Safari, then tap <strong>Add to Home Screen</strong>.</p>'
-          : '<p><strong>On Android (Chrome):</strong> Tap the <strong>&#8942;</strong> menu at the top-right of Chrome, then tap <strong>Add to Home screen</strong> → <strong>Install</strong>.</p><p><strong>On PC (Chrome / Edge):</strong> Click the <strong>Install</strong> icon on the right side of the address bar.</p>'
+      const promptEvent = deferredInstallPrompt || window.__deferredInstallPrompt;
+      if (promptEvent) {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Installing StonePulse...', 'emerald');
+          hideInstallButtons();
         }
-      </div>
-    `, `<button id="inst-help-ok" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Got It</button>`);
-    document.getElementById('inst-help-ok').addEventListener('click', closeModal);
+        deferredInstallPrompt = null;
+        window.__deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      openModal('Install StonePulse App', `
+        <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          ${isIOS
+            ? '<p><strong>On iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon at the bottom of Safari, then tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</p>'
+            : '<p><strong>On Android (Chrome):</strong> Tap the <strong>&#8942;</strong> menu at the top-right of Chrome, then tap <strong>Install app</strong> (or <strong>Add to Home screen</strong> → <strong>Install</strong>).</p><p><strong>On PC (Chrome / Edge):</strong> Click the <strong>Install</strong> icon on the right side of the browser address bar.</p><p class="text-[11px] text-slate-500">If you just updated the site, refresh once so the latest service worker activates.</p>'
+          }
+        </div>
+      `, `<button id="inst-help-ok" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Got It</button>`);
+      const okBtn = document.getElementById('inst-help-ok');
+      if (okBtn) okBtn.addEventListener('click', closeModal);
+    } catch (e) {
+      showToast('Use browser menu → Install app / Add to Home screen.', 'amber');
+    }
   }
   const pwaInstallBtn = document.getElementById('pwa-install-btn');
   if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', triggerPwaInstall);
   const lockInstallBtn = document.getElementById('lock-install-btn');
   if (lockInstallBtn) lockInstallBtn.addEventListener('click', triggerPwaInstall);
+
+})();
 </script>
 </body>
 </html>
