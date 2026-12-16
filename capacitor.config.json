@@ -1,0 +1,8 @@
+{
+  "appId": "com.surajmgowda.stonepulse",
+  "appName": "StonePulse",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
