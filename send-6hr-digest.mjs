@@ -2,14 +2,14 @@
 import nodemailer from "nodemailer";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://anfagqyaytrdaffejlkf.supabase.co";
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZmFncXlheXRyZGFmZmVqbGtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTc4NDMsImV4cCI6MjExMjk3Mzg0M30.FTssgwCylJKMr_9a7fw6Yk0wiCtRQoUTGXs-uPgzfB0";
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZmFncXlheXRyZGFmZmVqbGtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTc4NDMsImV4cCI6MjExMjk3Mzg0M30.FTssgwCylJKMr_9a7fw6Yk0wiCtRQoUTGXs-uPgzfB0";
 const SMTP_EMAIL = process.env.SMTP_EMAIL || "";
 const SMTP_APP_PASSWORD = process.env.SMTP_APP_PASSWORD || "";
 const GLOBAL_WEBHOOK = process.env.DIGEST_WEBHOOK_URL || "";
 
 async function supaGet(id) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/erp_store?id=eq.${encodeURIComponent(id)}&select=payload,updated_at`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
   });
   const rows = await res.json();
   return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
@@ -19,8 +19,8 @@ async function logAudit(plantId, detail) {
   await fetch(`${SUPABASE_URL}/rest/v1/audit_events`, {
     method: "POST",
     headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({

@@ -80,6 +80,148 @@
         box-shadow: none !important;
       }
     }
+  
+    /* === StonePulse Curated Tactile Micro-Interactions === */
+    /* 1. Toggle Squash: knob stretches mid-slide, then lands round */
+    .sp-toggle { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+    .sp-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .sp-toggle-track {
+      width: 46px; height: 26px; border-radius: 9999px; background: #cbd5e1;
+      position: relative; transition: background-color 220ms ease;
+      box-shadow: inset 0 1px 2px rgba(15,23,42,0.12);
+    }
+    .sp-toggle-knob {
+      position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+      border-radius: 9999px; background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.28);
+      transition: left 260ms cubic-bezier(0.34, 1.56, 0.64, 1), width 160ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: left, width;
+    }
+    .sp-toggle input:checked + .sp-toggle-track { background: #f59e0b; }
+    .sp-toggle input:checked + .sp-toggle-track .sp-toggle-knob { left: 23px; }
+    .sp-toggle:active .sp-toggle-knob,
+    .sp-toggle.sp-squashing .sp-toggle-knob { width: 28px; }
+    .sp-toggle.sp-squashing input:checked + .sp-toggle-track .sp-toggle-knob { left: 15px; width: 28px; }
+
+    /* 2. Hold to Confirm: fills smoothly while held, drains back if released early */
+    .sp-hold-btn {
+      position: relative; overflow: hidden; user-select: none; -webkit-user-select: none;
+      touch-action: manipulation; isolation: isolate;
+    }
+    .sp-hold-btn .sp-hold-fill {
+      position: absolute; inset: 0; width: 0%; background: rgba(225, 29, 72, 0.30);
+      z-index: -1; pointer-events: none; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sp-hold-btn.sp-holding .sp-hold-fill {
+      width: 100%; transition: width 950ms linear;
+    }
+    .sp-hold-btn.sp-hold-abort { animation: spHoldShake 280ms ease; }
+    @keyframes spHoldShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* 3. Magnetic Button: subtle cursor lean, inner label leans further */
+    .sp-magnetic {
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .sp-magnetic > .sp-mag-inner {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform; pointer-events: none;
+    }
+
+    /* 4. Tab Pill Glide: leading edge moves first, trailing edge catches up */
+    .sp-glide-tabs { position: relative; }
+    .sp-glide-pill {
+      position: absolute; top: 6px; bottom: 6px; border-radius: 0.75rem;
+      background: #0f172a; box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+      pointer-events: none; z-index: 0;
+    }
+    .sp-glide-tabs.sp-glide-dark .sp-glide-pill {
+      top: 4px; bottom: 4px; border-radius: 0.5rem; background: #f59e0b;
+    }
+    .sp-glide-tabs > button { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
+
+    /* 5. Skeleton Handoff: shimmer wave itself reveals real content */
+    .sp-shimmer-handoff { position: relative; overflow: hidden; animation: spContentUnveil 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .sp-shimmer-handoff::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.72) 48%, rgba(245,158,11,0.12) 55%, transparent 78%);
+      transform: translateX(-120%); animation: spShimmerSweep 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes spContentUnveil {
+      0% { opacity: 0.45; filter: blur(2px); transform: translateY(4px); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+    @keyframes spShimmerSweep {
+      0% { transform: translateX(-115%); opacity: 1; }
+      100% { transform: translateX(125%); opacity: 0; }
+    }
+
+    /* 6. Button to Progress: button morphs into bar, fills, then turns back */
+    .sp-btn-progress {
+      position: relative; overflow: hidden;
+      transition: border-radius 240ms ease, transform 220ms ease, background-color 220ms ease;
+    }
+    .sp-btn-progress.sp-progressing {
+      border-radius: 9999px !important;
+      pointer-events: none;
+    }
+    .sp-btn-progress .sp-prog-bar {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      background: rgba(16, 185, 129, 0.38); pointer-events: none;
+      transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sp-btn-progress.sp-progressing .sp-prog-bar { width: 100%; }
+
+    /* 7. Origin-Aware Modal / Menu: grows out of the clicked trigger button */
+    #modal-panel {
+      transform-origin: var(--sp-origin-x, 50%) var(--sp-origin-y, 50%);
+      animation: spOriginPop 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    @keyframes spOriginPop {
+      0% { opacity: 0; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* 8. Search Expand: icon unrolls into field and slides aside */
+    .sp-search-wrap {
+      position: relative; display: flex; align-items: center;
+      width: 34px; height: 34px; border-radius: 9999px;
+      border: 1px solid #e2e8f0; background: #f8fafc;
+      transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+      overflow: hidden;
+    }
+    .sp-search-wrap.sp-open {
+      width: 210px; background: #ffffff; border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+    .sp-search-btn {
+      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      color: #475569; flex-shrink: 0; cursor: pointer;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+    }
+    .sp-search-wrap.sp-open .sp-search-btn { color: #d97706; transform: translateX(2px) scale(0.92); }
+    .sp-search-input {
+      width: 0; opacity: 0; border: 0; outline: none; background: transparent;
+      font-size: 12px; color: #0f172a; padding: 0;
+      transition: width 260ms ease, opacity 200ms ease, padding 200ms ease;
+    }
+    .sp-search-wrap.sp-open .sp-search-input { width: 168px; opacity: 1; padding-right: 10px; }
+    #sp-search-results {
+      transform-origin: top right;
+      animation: spOriginPop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sp-toggle-knob, .sp-hold-fill, .sp-magnetic, .sp-glide-pill, .sp-shimmer-handoff, #modal-panel, .sp-search-wrap {
+        animation: none !important; transition-duration: 0.01ms !important;
+      }
+    }
+
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
@@ -101,7 +243,7 @@
       </div>
 
       <!-- Mode Tabs: Crusher Login vs Isolated Super-Admin (Hidden on Crusher-Bound PWA) -->
-      <div id="auth-mode-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-800 mb-4">
+      <div id="auth-mode-tabs" class="sp-glide-tabs sp-glide-dark grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-800 mb-4"><div id="auth-glide-pill" class="sp-glide-pill" style="left:4px;right:50%;"></div>
         <button id="auth-tab-crusher" type="button" class="py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">Crusher Login</button>
         <button id="auth-tab-super" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Super Admin</button>
       </div>
@@ -117,9 +259,9 @@
         <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-pin-input">PIN / Password</label>
         <input id="lock-pin-input" type="password" autocomplete="off" value="" placeholder="Enter PIN / password" class="w-full mb-4 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         <p id="lock-error" class="hidden text-xs text-rose-400 mb-3"></p>
-        <button id="unlock-btn" type="button" class="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
+        <button id="unlock-btn" type="button" class="sp-magnetic sp-btn-progress w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2"><span class="sp-prog-bar"></span><span class="sp-mag-inner flex items-center gap-2">
           <i data-lucide="unlock" class="w-4 h-4"></i>
-          <span id="unlock-btn-label">Sign In to Crusher</span>
+          <span id="unlock-btn-label">Sign In to Crusher</span></span>
         </button>
       </div>
 
@@ -321,6 +463,17 @@
             <div class="lg:hidden flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-400 select-none" title="Account switching disabled">
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
               <span id="mobile-role-short">Owner</span>
+            </div>
+
+            <!-- Expanding Quick Search (Unrolls icon into live search across Invoices, Vehicles & Tickets) -->
+            <div class="relative hidden sm:block">
+              <div id="sp-header-search" class="sp-search-wrap">
+                <button id="sp-search-toggle" type="button" title="Quick Search (Vehicles, Invoices, Tickets)" class="sp-search-btn">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+                <input id="sp-search-input" type="text" autocomplete="off" placeholder="Search truck, party, invoice..." class="sp-search-input" />
+              </div>
+              <div id="sp-search-results" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl z-40 overflow-hidden text-xs"></div>
             </div>
 
             <!-- Self-Service Change My PIN Button (Visible to All Logged-In Staff & Owner) -->
@@ -940,6 +1093,68 @@ alter publication supabase_realtime add table public.erp_store;`;
     } catch (e) {}
   }
 
+  let edgeApiAvailable = null; // null = unknown, true = hardened Edge Function active, false = not deployed yet
+  let edgePollTimer = null;
+  let lastRemoteUpdatedAt = null;
+
+  function getSessionToken() {
+    const s = readLocalSession();
+    return (s && s.token) ? s.token : '';
+  }
+
+  async function callEdgeApi(action, payload = {}) {
+    const cfg = getCloudConfig();
+    if (!cfg.url || state.isOffline) return { unavailable: true };
+    const endpoint = cfg.url.replace(/\/$/, '') + '/functions/v1/stonepulse-api';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(cfg.anonKey ? { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey } : {})
+        },
+        body: JSON.stringify({ action, token: getSessionToken(), ...payload })
+      });
+      if (res.status === 404) {
+        edgeApiAvailable = false;
+        return { unavailable: true };
+      }
+      const data = await res.json().catch(() => ({}));
+      edgeApiAvailable = true;
+      if (!res.ok) return { ok: false, status: res.status, error: data.error || ('Request failed (' + res.status + ')') };
+      return { ok: true, ...data };
+    } catch (e) {
+      return { unavailable: true, error: 'Network error' };
+    }
+  }
+
+  function startEdgeSyncPoller() {
+    if (edgePollTimer) clearInterval(edgePollTimer);
+    edgePollTimer = setInterval(async () => {
+      if (!isAuthenticated || state.isOffline || !edgeApiAvailable || !getSessionToken()) return;
+      const res = await callEdgeApi('get_state');
+      if (res && res.ok && res.state && res.updatedAt && res.updatedAt !== lastRemoteUpdatedAt) {
+        lastRemoteUpdatedAt = res.updatedAt;
+        isApplyingRemote = true;
+        const keepNav = {
+          activeTab: state.activeTab,
+          settingsSubTab: state.settingsSubTab,
+          currentRole: state.currentRole,
+          currentStaffId: state.currentStaffId,
+          isOffline: state.isOffline
+        };
+        state = Object.assign(createDefaultState(), res.state, keepNav);
+        try { localStorage.setItem(getStorageKey(activeCrusherCode), JSON.stringify(state)); } catch (e) {}
+        cloudStatus = 'connected';
+        cloudLastSync = nowISTTime();
+        isApplyingRemote = false;
+        renderShell();
+      } else if (res && res.status === 401) {
+        lockScreen('Session expired. Please sign in again.');
+      }
+    }, 12000);
+  }
+
   function updateCloudIndicators() {
     const labelMap = {
       local: state.isOffline ? 'Offline Edge Mode' : 'Local Storage Only',
@@ -964,18 +1179,36 @@ alter publication supabase_realtime add table public.erp_store;`;
   }
 
   async function pushStateToSupabase() {
-    if (!supaClient || state.isOffline || isApplyingRemote) return;
+    if (state.isOffline || isApplyingRemote) return;
     const cfg = getCloudConfig();
     if (!cfg.url || !cfg.anonKey) return;
     try {
       const role = getRoleObj();
-      // Preserve shared operational data while keeping per-device UI navigation local
       const sharedPayload = Object.assign({}, state);
       delete sharedPayload.activeTab;
       delete sharedPayload.settingsSubTab;
       delete sharedPayload.currentRole;
       delete sharedPayload.currentStaffId;
       delete sharedPayload.isOffline;
+
+      if (edgeApiAvailable && isAuthenticated && getSessionToken()) {
+        const res = await callEdgeApi('save_state', {
+          payload: sharedPayload,
+          updatedBy: `${role.user} (${role.empId})`
+        });
+        if (!res.ok) {
+          if (res.status === 401) { lockScreen('Session expired. Please sign in again.'); return; }
+          if (res.error) showToast(res.error, 'rose');
+          throw new Error(res.error || 'Edge save failed');
+        }
+        if (res.updatedAt) lastRemoteUpdatedAt = res.updatedAt;
+        cloudStatus = 'connected';
+        cloudLastSync = nowISTTime();
+        updateCloudIndicators();
+        return;
+      }
+
+      if (!supaClient) return;
       const { error } = await supaClient.from('erp_store').upsert({
         id: cfg.plantId,
         payload: sharedPayload,
@@ -993,7 +1226,7 @@ alter publication supabase_realtime add table public.erp_store;`;
   }
 
   function scheduleCloudPush() {
-    if (!supaClient || state.isOffline || isApplyingRemote) return;
+    if ((!supaClient && !edgeApiAvailable) || state.isOffline || isApplyingRemote) return;
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => { pushStateToSupabase(); }, 350);
   }
@@ -1004,7 +1237,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       try { supaClient.removeChannel(supaChannel); } catch (e) {}
       supaChannel = null;
     }
-    if (!cfg.url || !cfg.anonKey || typeof window.supabase === 'undefined') {
+    if (!cfg.url || !cfg.anonKey) {
       supaClient = null;
       cloudStatus = 'local';
       updateCloudIndicators();
@@ -1013,6 +1246,48 @@ alter publication supabase_realtime add table public.erp_store;`;
     try {
       cloudStatus = 'connecting';
       updateCloudIndicators();
+
+      // Check if hardened stonepulse-api Edge Function is deployed
+      if (edgeApiAvailable === null) {
+        const h = await callEdgeApi('health');
+        if (h && h.ok) edgeApiAvailable = true;
+      }
+      if (edgeApiAvailable) {
+        if (isAuthenticated && getSessionToken()) {
+          const res = await callEdgeApi('get_state');
+          if (res && res.ok && res.state) {
+            lastRemoteUpdatedAt = res.updatedAt || null;
+            isApplyingRemote = true;
+            const keepNav = {
+              activeTab: state.activeTab,
+              settingsSubTab: state.settingsSubTab,
+              currentRole: state.currentRole,
+              currentStaffId: state.currentStaffId,
+              isOffline: state.isOffline
+            };
+            state = Object.assign(createDefaultState(), res.state, keepNav);
+            try { localStorage.setItem(getStorageKey(activeCrusherCode), JSON.stringify(state)); } catch (e) {}
+            isApplyingRemote = false;
+            startEdgeSyncPoller();
+            cloudStatus = 'connected';
+            cloudLastSync = nowISTTime();
+            updateCloudIndicators();
+            renderShell();
+            if (showFeedback) showToast('Connected via Hardened RLS Edge API!', 'emerald');
+            return;
+          }
+        }
+        cloudStatus = 'connected';
+        updateCloudIndicators();
+        return;
+      }
+
+      if (typeof window.supabase === 'undefined') {
+        supaClient = null;
+        cloudStatus = 'local';
+        updateCloudIndicators();
+        return;
+      }
       supaClient = window.supabase.createClient(cfg.url, cfg.anonKey);
       const { data, error } = await supaClient.from('erp_store').select('payload, updated_at, updated_by').eq('id', cfg.plantId).maybeSingle();
       if (error) throw error;
@@ -1207,6 +1482,11 @@ alter publication supabase_realtime add table public.erp_store;`;
     }, 3200);
   }
 
+  let lastClickOrigin = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  document.addEventListener('pointerdown', (e) => {
+    lastClickOrigin = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+
   function openModal(title, bodyHtml, footerHtml = '') {
     document.getElementById('modal-title').textContent = title;
     document.getElementById('modal-body').innerHTML = bodyHtml;
@@ -1218,7 +1498,19 @@ alter publication supabase_realtime add table public.erp_store;`;
       footer.innerHTML = '';
       footer.classList.add('hidden');
     }
-    document.getElementById('modal-backdrop').classList.remove('hidden');
+    const backdrop = document.getElementById('modal-backdrop');
+    backdrop.classList.remove('hidden');
+    const dlg = document.getElementById('modal-panel');
+    if (dlg) {
+      const rect = dlg.getBoundingClientRect();
+      const ox = Math.max(0, Math.min(rect.width, lastClickOrigin.x - rect.left));
+      const oy = Math.max(0, Math.min(rect.height, lastClickOrigin.y - rect.top));
+      dlg.style.setProperty('--sp-origin-x', ox + 'px');
+      dlg.style.setProperty('--sp-origin-y', oy + 'px');
+      dlg.style.animation = 'none';
+      void dlg.offsetWidth;
+      dlg.style.animation = '';
+    }
     lucide.createIcons();
   }
 
@@ -1384,6 +1676,8 @@ alter publication supabase_realtime add table public.erp_store;`;
     }
 
     renderActiveModule();
+    triggerSkeletonHandoff(document.getElementById('app-main'));
+    initDynamicInteractions();
     lucide.createIcons();
   }
 
@@ -1405,6 +1699,13 @@ alter publication supabase_realtime add table public.erp_store;`;
   function destroyCharts() {
     Object.values(charts).forEach(c => { try { c.destroy(); } catch(e) {} });
     charts = {};
+  }
+
+  function triggerSkeletonHandoff(el) {
+    if (!el) return;
+    el.classList.remove('sp-shimmer-handoff');
+    void el.offsetWidth;
+    el.classList.add('sp-shimmer-handoff');
   }
 
   function renderActiveModule() {
@@ -3184,7 +3485,7 @@ alter publication supabase_realtime add table public.erp_store;`;
                   <div class="text-xs font-bold text-slate-900">${item.label}</div>
                   <div class="text-[11px] text-slate-500">${item.sub}</div>
                 </div>
-                <input id="${item.id}" type="checkbox" ${item.checked ? 'checked' : ''} class="w-5 h-5 accent-amber-500 shrink-0" />
+                <span class="sp-toggle"><input id="${item.id}" type="checkbox" ${item.checked ? 'checked' : ''} /><span class="sp-toggle-track"><span class="sp-toggle-knob"></span></span></span>
               </label>
             `).join('')}
           </div>
@@ -3264,7 +3565,7 @@ alter publication supabase_realtime add table public.erp_store;`;
                   <div class="text-xs font-bold text-slate-900">${item.label}</div>
                   <div class="text-[11px] text-slate-500">${item.sub}</div>
                 </div>
-                <input id="${item.id}" type="checkbox" ${item.checked ? 'checked' : ''} class="w-5 h-5 accent-amber-500 shrink-0" />
+                <span class="sp-toggle"><input id="${item.id}" type="checkbox" ${item.checked ? 'checked' : ''} /><span class="sp-toggle-track"><span class="sp-toggle-knob"></span></span></span>
               </label>
             `).join('')}
           </div>
@@ -3340,7 +3641,7 @@ alter publication supabase_realtime add table public.erp_store;`;
                   <button data-staff-pin="${st.id}" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Change PIN</button>
                   ${st.roleId !== 'owner' ? `
                     <button data-staff-toggle="${st.id}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold ${st.active ? 'bg-amber-100 hover:bg-amber-200 text-amber-950' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'}">${st.active ? 'Suspend' : 'Activate'}</button>
-                    <button data-staff-delete="${st.id}" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                    <button data-staff-delete="${st.id}" type="button" title="Press & hold 1s to delete" class="sp-hold-btn px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold"><span class="sp-hold-fill"></span>Hold to Delete</button>
                   ` : ''}
                 </div>
               </div>`;
@@ -3358,7 +3659,7 @@ alter publication supabase_realtime add table public.erp_store;`;
               <div class="font-bold text-slate-900">Plant Static IP / WireGuard VPN Allowlist</div>
               <div class="text-[11px] text-slate-500">Zero-external-surface back-office security guard</div>
             </div>
-            <input id="tog-vpn" type="checkbox" ${s.vpnAllowlistEnabled ? 'checked' : ''} class="w-5 h-5 accent-amber-500 shrink-0" />
+            <span class="sp-toggle"><input id="tog-vpn" type="checkbox" ${s.vpnAllowlistEnabled ? 'checked' : ''} /><span class="sp-toggle-track"><span class="sp-toggle-knob"></span></span></span>
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -3517,9 +3818,10 @@ alter publication supabase_realtime add table public.erp_store;`;
     }
 
     container.innerHTML = `
-      <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div id="settings-glide-bar" class="sp-glide-tabs bg-white rounded-2xl p-2 border border-slate-200 shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div id="settings-glide-pill" class="sp-glide-pill"></div>
         ${tabs.map(t => `
-          <button data-set-tab="${t.id}" type="button" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition ${sub === t.id ? 'bg-slate-900 text-amber-400 shadow' : 'text-slate-600 hover:bg-slate-100'}">
+          <button data-set-tab="${t.id}" type="button" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition ${sub === t.id ? 'text-amber-400' : 'text-slate-600 hover:text-slate-900'}">
             <i data-lucide="${t.icon}" class="w-4 h-4"></i>
             <span>${t.label}</span>
           </button>
@@ -3869,7 +4171,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     });
 
     document.querySelectorAll('[data-staff-delete]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      bindHoldToConfirm(btn, () => {
         const st = state.staffAccounts.find(x => x.id === btn.dataset.staffDelete);
         if (!st || st.roleId === 'owner') return;
         state.staffAccounts = state.staffAccounts.filter(x => x.id !== st.id);
@@ -4597,6 +4899,8 @@ alter publication supabase_realtime add table public.erp_store;`;
   document.getElementById('mobile-sync-btn').addEventListener('click', toggleOfflineMode);
   document.getElementById('flush-queue-btn').addEventListener('click', flushOfflineQueue);
   function lockScreen(reasonMsg) {
+    if (edgeApiAvailable && getSessionToken()) { callEdgeApi('logout').catch(() => {}); }
+    if (edgePollTimer) { clearInterval(edgePollTimer); edgePollTimer = null; }
     clearLocalSession();
     isAuthenticated = false;
     state.currentStaffId = null;
@@ -4655,6 +4959,14 @@ alter publication supabase_realtime add table public.erp_store;`;
   }
 
   async function syncSuperRegistryFromCloud() {
+    if (edgeApiAvailable && getSessionToken()) {
+      const res = await callEdgeApi('super_list');
+      if (res && res.ok && res.registry) {
+        const merged = { superAdminId: res.registry.superAdminId, superAdminPin: '', crushers: res.registry.crushers || [] };
+        try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify(merged)); } catch (e) {}
+        return merged;
+      }
+    }
     if (!supaClient) return loadSuperRegistry();
     try {
       const { data } = await supaClient.from('erp_store').select('payload').eq('id', '__super_admin_registry__').maybeSingle();
@@ -4692,7 +5004,7 @@ alter publication supabase_realtime add table public.erp_store;`;
           <button data-sa-toggle="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}">
             ${c.active ? 'Suspend License' : 'Activate License'}
           </button>
-          <button data-sa-delete="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300">Delete</button>
+          <button data-sa-delete="${c.code}" type="button" title="Press & hold 1s to delete crusher" class="sp-hold-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300"><span class="sp-hold-fill"></span>Hold to Delete</button>
         </div>
       </div>
     `).join('');
@@ -4794,7 +5106,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     });
 
     document.querySelectorAll('[data-sa-delete]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      bindHoldToConfirm(btn, () => {
         const code = btn.dataset.saDelete;
         const reg2 = loadSuperRegistry();
         reg2.crushers = reg2.crushers.filter(x => x.code !== code);
@@ -4862,6 +5174,44 @@ alter publication supabase_realtime add table public.erp_store;`;
       return;
     }
 
+    // Hardened Server-Side Auth via stonepulse-api Edge Function (when deployed)
+    const edgeRes = await callEdgeApi('login_crusher', { crusherCode, empId, pin });
+    if (edgeRes && !edgeRes.unavailable) {
+      if (!edgeRes.ok) {
+        err.textContent = edgeRes.error || 'Invalid credentials.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      activeCrusherCode = edgeRes.crusherCode;
+      try { localStorage.setItem(ACTIVE_CRUSHER_KEY, activeCrusherCode); } catch (e) {}
+      isApplyingRemote = true;
+      state = Object.assign(createDefaultState(), edgeRes.state || {});
+      state.currentStaffId = edgeRes.staff.id;
+      state.currentRole = edgeRes.staff.roleId;
+      isApplyingRemote = false;
+      isAuthenticated = true;
+      lastActivityAt = Date.now();
+      lastRemoteUpdatedAt = edgeRes.updatedAt || null;
+      saveLocalSession({ type: 'crusher', crusherCode: activeCrusherCode, staffId: edgeRes.staff.id, token: edgeRes.token });
+      try { localStorage.setItem(getStorageKey(activeCrusherCode), JSON.stringify(state)); } catch (e) {}
+      document.getElementById('lock-crusher-input').value = '';
+      document.getElementById('lock-empid-input').value = '';
+      document.getElementById('lock-pin-input').value = '';
+      document.getElementById('lock-screen').classList.add('hidden');
+      const appShell = document.getElementById('app-shell');
+      if (appShell) appShell.classList.remove('hidden');
+      applyDynamicCrusherManifest(activeCrusherCode);
+      startEdgeSyncPoller();
+      cloudStatus = 'connected';
+      cloudLastSync = nowISTTime();
+      addAudit('SESSION_LOGIN', `[${activeCrusherCode}] ${edgeRes.staff.name} (${edgeRes.staff.empId}) authenticated via RLS Edge API.`);
+      saveState();
+      renderShell();
+      showToast(`Signed in as ${edgeRes.staff.name}`, 'emerald');
+      return;
+    }
+
     const reg = await syncSuperRegistryFromCloud();
     const tenant = reg.crushers.find(c => c.code.toUpperCase() === crusherCode);
     if (!tenant) {
@@ -4918,6 +5268,29 @@ alter publication supabase_realtime add table public.erp_store;`;
     const id = document.getElementById('super-id-input').value.trim().toUpperCase();
     const pin = document.getElementById('super-pin-input').value.trim();
     const err = document.getElementById('super-error');
+
+    const edgeRes = await callEdgeApi('login_super', { adminId: id, pin });
+    if (edgeRes && !edgeRes.unavailable) {
+      if (!edgeRes.ok) {
+        err.textContent = edgeRes.error || 'Invalid Super Admin ID or PIN.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      lastActivityAt = Date.now();
+      saveLocalSession({ type: 'super', adminId: id, token: edgeRes.token });
+      if (edgeRes.registry) {
+        try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify({ superAdminId: edgeRes.registry.superAdminId, superAdminPin: '', crushers: edgeRes.registry.crushers || [] })); } catch (e) {}
+      }
+      document.getElementById('super-id-input').value = '';
+      document.getElementById('super-pin-input').value = '';
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('super-admin-screen').classList.remove('hidden');
+      renderSuperAdminList();
+      lucide.createIcons();
+      return;
+    }
+
     const reg = await syncSuperRegistryFromCloud();
     if (id !== reg.superAdminId || pin !== reg.superAdminPin) {
       err.textContent = 'Invalid Super Admin ID or PIN.';
@@ -4936,6 +5309,7 @@ alter publication supabase_realtime add table public.erp_store;`;
   });
 
   document.getElementById('super-signout-btn').addEventListener('click', () => {
+    if (edgeApiAvailable && getSessionToken()) { callEdgeApi('logout').catch(() => {}); }
     clearLocalSession();
     document.getElementById('super-admin-screen').classList.add('hidden');
     document.getElementById('lock-screen').classList.remove('hidden');
@@ -4950,6 +5324,28 @@ alter publication supabase_realtime add table public.erp_store;`;
     const ownerPin = document.getElementById('sa-owner-pin').value.trim();
     if (!code || !name || !ownerName) { showToast('Enter Crusher Code, Name, and Owner Name.', 'rose'); return; }
     if (!isStrongOwnerPassword(ownerPin)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
+    if (edgeApiAvailable && getSessionToken()) {
+      const fresh = createDefaultState();
+      fresh.company = { name, shortName: code, subtitle: 'Stone Crushers & M-Sand', address: 'Update Plant Address in Settings', gstin: '29XXXXXXXXXXXXX', pan: 'XXXXXXXXXX', phone: '+91-00000-00000', stateCode: '29' };
+      fresh.staffAccounts = [{ id: 'STF-' + Date.now(), name: ownerName, empId: ownerEmpId, roleId: 'owner', phone: '+91-00000-00000', pin: ownerPin, active: true, deviceBound: 'Owner Primary' }];
+      fresh.tickets = []; fresh.invoices = []; fresh.fuelLogs = []; fresh.attendance = []; fresh.pettyCash = [];
+      fresh.auditTrail = [{ id: 'AUD-001', time: nowISTTime(), actor: 'System Provisioning', type: 'CRUSHER_CREATED', detail: `Isolated workspace provisioned for ${name} (${code}).`, severity: 'info' }];
+      const { activeTab, settingsSubTab, currentRole, currentStaffId, isOffline, ...initialPayload } = fresh;
+      const eRes = await callEdgeApi('super_create_crusher', { code, name, ownerName, ownerEmpId, ownerPin, createdAt: '16-Dec-2026', initialPayload });
+      if (!eRes.ok) { showToast(eRes.error || 'Failed to provision crusher.', 'rose'); return; }
+      if (eRes.registry) {
+        try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify({ superAdminId: eRes.registry.superAdminId, superAdminPin: '', crushers: eRes.registry.crushers || [] })); } catch (e) {}
+      }
+      document.getElementById('sa-code').value = '';
+      document.getElementById('sa-name').value = '';
+      document.getElementById('sa-owner-name').value = '';
+      if (document.getElementById('sa-owner-empid')) document.getElementById('sa-owner-empid').value = '';
+      document.getElementById('sa-owner-pin').value = '';
+      renderSuperAdminList();
+      showToast(`Provisioned ${name} (${code}) via RLS Edge API.`, 'emerald');
+      return;
+    }
+
     const reg = await syncSuperRegistryFromCloud();
     if (reg.crushers.some(c => (c.code || '').toUpperCase() === code)) { showToast('Crusher Code already exists.', 'rose'); return; }
     if (ownerEmpId === code || ownerEmpId === (reg.superAdminId || 'SUPER-01').toUpperCase() || reg.crushers.some(c => (c.ownerEmpId || '').toUpperCase() === ownerEmpId || (Array.isArray(c.empIds) && c.empIds.some(id => (id || '').toUpperCase() === ownerEmpId)))) {
@@ -5021,6 +5417,19 @@ alter publication supabase_realtime add table public.erp_store;`;
     const np = document.getElementById('sa-new-pin').value.trim();
     if (!newId || newId.length < 3) { showToast('Super Admin ID must be at least 3 characters (A-Z, 0-9, -, _).', 'rose'); return; }
     if (np && np.length < 4) { showToast('Super Admin PIN / Password must be at least 4 characters.', 'rose'); return; }
+    if (edgeApiAvailable && getSessionToken()) {
+      const eRes = await callEdgeApi('super_update_credentials', { newId, newPin: np });
+      if (!eRes.ok) { showToast(eRes.error || 'Failed to update credentials.', 'rose'); return; }
+      const curSess = readLocalSession() || {};
+      saveLocalSession({ ...curSess, type: 'super', adminId: eRes.superAdminId || newId });
+      const curReg = loadSuperRegistry();
+      curReg.superAdminId = eRes.superAdminId || newId;
+      try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify(curReg)); } catch (e) {}
+      document.getElementById('sa-new-pin').value = '';
+      showToast('Super Admin credentials updated securely!', 'emerald');
+      return;
+    }
+
     const reg = await syncSuperRegistryFromCloud();
     const conflict = (reg.crushers || []).some(c =>
       (c.code || '').toUpperCase() === newId ||
@@ -5171,6 +5580,204 @@ alter publication supabase_realtime add table public.erp_store;`;
   setInterval(checkInactivityTimeout, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkInactivityTimeout(); });
   window.addEventListener('focus', checkInactivityTimeout);
+
+
+  // =========================================================================
+  // 8. CURATED TACTILE MICRO-INTERACTIONS ENGINE
+  // =========================================================================
+  function bindHoldToConfirm(btn, onConfirm, holdMs = 950) {
+    if (!btn || btn.dataset.holdBound) return;
+    btn.dataset.holdBound = '1';
+    let timer = null;
+    let fired = false;
+    const startHold = (e) => {
+      if (e.button && e.button !== 0) return;
+      fired = false;
+      btn.classList.remove('sp-hold-abort');
+      btn.classList.add('sp-holding');
+      timer = setTimeout(() => {
+        fired = true;
+        btn.classList.remove('sp-holding');
+        onConfirm();
+      }, holdMs);
+    };
+    const cancelHold = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (!fired && btn.classList.contains('sp-holding')) {
+        btn.classList.remove('sp-holding');
+        btn.classList.add('sp-hold-abort');
+        showToast('Keep holding for 1 second to confirm delete.', 'amber');
+      }
+    };
+    btn.addEventListener('pointerdown', startHold);
+    btn.addEventListener('pointerup', cancelHold);
+    btn.addEventListener('pointerleave', cancelHold);
+    btn.addEventListener('pointercancel', cancelHold);
+  }
+
+  let prevSettingsPill = null;
+  function positionGlidePill(barId, pillId, activeBtn, prevRef) {
+    const bar = document.getElementById(barId);
+    const pill = document.getElementById(pillId);
+    if (!bar || !pill || !activeBtn) return prevRef;
+    const left = activeBtn.offsetLeft;
+    const right = Math.max(0, bar.scrollWidth - (activeBtn.offsetLeft + activeBtn.offsetWidth));
+    if (prevRef && typeof prevRef.left === 'number') {
+      const movingRight = left > prevRef.left;
+      pill.style.transition = movingRight
+        ? 'right 170ms cubic-bezier(0.22, 1, 0.36, 1), left 300ms cubic-bezier(0.34, 1.35, 0.64, 1)'
+        : 'left 170ms cubic-bezier(0.22, 1, 0.36, 1), right 300ms cubic-bezier(0.34, 1.35, 0.64, 1)';
+      pill.style.left = prevRef.left + 'px';
+      pill.style.right = prevRef.right + 'px';
+      void pill.offsetWidth;
+    } else {
+      pill.style.transition = 'none';
+    }
+    pill.style.left = left + 'px';
+    pill.style.right = right + 'px';
+    return { left, right };
+  }
+
+  function flashButtonProgress(btn) {
+    if (!btn || btn.classList.contains('sp-progressing')) return;
+    if (!btn.querySelector('.sp-prog-bar')) {
+      btn.classList.add('sp-btn-progress');
+      const bar = document.createElement('span');
+      bar.className = 'sp-prog-bar';
+      btn.prepend(bar);
+    }
+    btn.classList.add('sp-progressing');
+    setTimeout(() => { btn.classList.remove('sp-progressing'); }, 620);
+  }
+
+  function initDynamicInteractions() {
+    // 1. Toggle Squash impulse on change
+    document.querySelectorAll('.sp-toggle input[type="checkbox"]').forEach(chk => {
+      if (chk.dataset.squashBound) return;
+      chk.dataset.squashBound = '1';
+      chk.addEventListener('change', () => {
+        const wrap = chk.closest('.sp-toggle');
+        if (!wrap) return;
+        wrap.classList.add('sp-squashing');
+        setTimeout(() => wrap.classList.remove('sp-squashing'), 180);
+      });
+    });
+
+    // 2. Settings Subtab Elastic Pill Glide
+    const activeSetBtn = document.querySelector('#settings-glide-bar button[data-set-tab="' + (state.settingsSubTab || 'company') + '"]');
+    if (activeSetBtn) {
+      prevSettingsPill = positionGlidePill('settings-glide-bar', 'settings-glide-pill', activeSetBtn, prevSettingsPill);
+    }
+
+    // 3. Magnetic CTA buttons (pointer devices only)
+    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.sp-magnetic').forEach(btn => {
+        if (btn.dataset.magBound) return;
+        btn.dataset.magBound = '1';
+        const inner = btn.querySelector('.sp-mag-inner');
+        btn.addEventListener('pointermove', (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          btn.style.transform = `translate(${(dx * 4).toFixed(1)}px, ${(dy * 3).toFixed(1)}px)`;
+          if (inner) inner.style.transform = `translate(${(dx * 6.5).toFixed(1)}px, ${(dy * 4.5).toFixed(1)}px)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.style.transform = '';
+          if (inner) inner.style.transform = '';
+        });
+      });
+    }
+
+    // 4. Button-to-Progress feedback on key Save / Action buttons
+    ['comp-save-btn', 'sec-save-btn', 'hw-save-btn', 'rates-save-btn', 'digest-save-btn', 'flush-queue-btn', 'unlock-btn', 'super-login-btn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b && !b.dataset.progBound) {
+        b.dataset.progBound = '1';
+        b.addEventListener('click', () => flashButtonProgress(b));
+      }
+    });
+  }
+
+  // Elastic Pill Glide on Login Auth Tabs (Crusher Login <-> Super Admin)
+  let prevAuthPill = null;
+  const authTabCrusher = document.getElementById('auth-tab-crusher');
+  const authTabSuper = document.getElementById('auth-tab-super');
+  if (authTabCrusher && authTabSuper) {
+    authTabCrusher.addEventListener('click', () => {
+      prevAuthPill = positionGlidePill('auth-mode-tabs', 'auth-glide-pill', authTabCrusher, prevAuthPill);
+    });
+    authTabSuper.addEventListener('click', () => {
+      prevAuthPill = positionGlidePill('auth-mode-tabs', 'auth-glide-pill', authTabSuper, prevAuthPill);
+    });
+    setTimeout(() => {
+      prevAuthPill = positionGlidePill('auth-mode-tabs', 'auth-glide-pill', authTabCrusher, null);
+    }, 60);
+  }
+
+  // Search Expand Widget in Top Header (Live jump across Vehicles, Invoices & Tickets)
+  const spSearchWrap = document.getElementById('sp-header-search');
+  const spSearchToggle = document.getElementById('sp-search-toggle');
+  const spSearchInput = document.getElementById('sp-search-input');
+  const spSearchResults = document.getElementById('sp-search-results');
+  if (spSearchWrap && spSearchToggle && spSearchInput && spSearchResults) {
+    const closeSearch = () => {
+      if (!spSearchInput.value.trim()) spSearchWrap.classList.remove('sp-open');
+      spSearchResults.classList.add('hidden');
+    };
+    spSearchToggle.addEventListener('click', () => {
+      if (spSearchWrap.classList.contains('sp-open') && !spSearchInput.value.trim()) {
+        closeSearch();
+      } else {
+        spSearchWrap.classList.add('sp-open');
+        setTimeout(() => spSearchInput.focus(), 80);
+      }
+    });
+    spSearchInput.addEventListener('input', () => {
+      const q = spSearchInput.value.trim().toLowerCase();
+      if (!q) { spSearchResults.classList.add('hidden'); return; }
+      const hits = [];
+      (state.vehicles || []).forEach(v => {
+        if ((v.regNo || '').toLowerCase().includes(q) || (v.driver || '').toLowerCase().includes(q)) {
+          hits.push({ tab: 'fleet', badge: 'TRUCK', title: v.regNo, sub: `${v.type} • ${v.driver}` });
+        }
+      });
+      (state.invoices || []).forEach(inv => {
+        if ((inv.id || '').toLowerCase().includes(q) || (inv.partyName || '').toLowerCase().includes(q) || (inv.vehicleReg || '').toLowerCase().includes(q)) {
+          hits.push({ tab: 'billing', badge: 'INVOICE', title: `${inv.id} — ${inv.partyName}`, sub: `${inv.vehicleReg || 'Direct'} • ${formatINR(inv.grandTotal || 0)}` });
+        }
+      });
+      (state.tickets || []).forEach(t => {
+        if ((t.id || '').toLowerCase().includes(q) || (t.vehicleReg || '').toLowerCase().includes(q)) {
+          hits.push({ tab: 'weighbridge', badge: 'TICKET', title: `${t.id} — ${t.vehicleReg}`, sub: `${t.materialName || ''} • ${t.status}` });
+        }
+      });
+      if (!hits.length) {
+        spSearchResults.innerHTML = `<div class="p-3 text-slate-400 text-center">No matches for "${q}"</div>`;
+      } else {
+        spSearchResults.innerHTML = hits.slice(0, 6).map(h => `
+          <button data-jump-tab="${h.tab}" type="button" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center justify-between gap-2 border-b border-slate-100 last:border-0 transition">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${h.title}</div>
+              <div class="text-[11px] text-slate-500 truncate">${h.sub}</div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono-num text-[10px] font-bold shrink-0">${h.badge}</span>
+          </button>
+        `).join('');
+        spSearchResults.querySelectorAll('[data-jump-tab]').forEach(b => {
+          b.addEventListener('click', () => {
+            switchTab(b.dataset.jumpTab);
+            spSearchInput.value = '';
+            closeSearch();
+          });
+        });
+      }
+      spSearchResults.classList.remove('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!spSearchWrap.contains(e.target) && !spSearchResults.contains(e.target)) closeSearch();
+    });
+  }
 
   // Boot — keep active device session across refreshes; require explicit login when fresh, logged out, or timed out
   isAuthenticated = false;
