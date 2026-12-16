@@ -4951,16 +4951,33 @@ alter publication supabase_realtime add table public.erp_store;`;
     return getDefaultSuperRegistry();
   }
 
-  function saveSuperRegistry(reg) {
-    try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify(reg)); } catch (e) {}
-    if (supaClient && !state.isOffline) {
-      supaClient.from('erp_store').upsert({
-        id: '__super_admin_registry__',
-        payload: reg,
-        updated_by: 'SUPER-ADMIN',
-        updated_at: new Date().toISOString()
-      }).then(() => {}).catch(() => {});
+  function ensureSupaClient() {
+    if (supaClient) return supaClient;
+    const cfg = getCloudConfig();
+    if (cfg.url && cfg.anonKey && typeof window.supabase !== 'undefined') {
+      supaClient = window.supabase.createClient(cfg.url, cfg.anonKey);
     }
+    return supaClient;
+  }
+
+  async function saveSuperRegistry(reg) {
+    try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify(reg)); } catch (e) {}
+    const client = ensureSupaClient();
+    if (client && !state.isOffline) {
+      try {
+        const { error } = await client.from('erp_store').upsert({
+          id: '__super_admin_registry__',
+          payload: reg,
+          updated_by: 'SUPER-ADMIN',
+          updated_at: new Date().toISOString()
+        });
+        if (error) return { ok: false, error: error.message || 'Cloud save blocked' };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || 'Cloud sync failed' };
+      }
+    }
+    return { ok: false, error: 'Offline or Supabase unavailable' };
   }
 
   async function syncSuperRegistryFromCloud() {
@@ -4972,10 +4989,11 @@ alter publication supabase_realtime add table public.erp_store;`;
         return merged;
       }
     }
-    if (!supaClient) return loadSuperRegistry();
+    const client = ensureSupaClient();
+    if (!client) return loadSuperRegistry();
     try {
-      const { data } = await supaClient.from('erp_store').select('payload').eq('id', '__super_admin_registry__').maybeSingle();
-      if (data && data.payload && Array.isArray(data.payload.crushers)) {
+      const { data, error } = await client.from('erp_store').select('payload').eq('id', '__super_admin_registry__').maybeSingle();
+      if (!error && data && data.payload && Array.isArray(data.payload.crushers)) {
         try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify(data.payload)); } catch (e) {}
         return data.payload;
       }
@@ -5451,11 +5469,15 @@ alter publication supabase_realtime add table public.erp_store;`;
     reg.superAdminId = newId;
     if (np) reg.superAdminPin = np;
     if (newRecKey) reg.recoveryKey = newRecKey;
-    saveSuperRegistry(reg);
+    const syncRes = await saveSuperRegistry(reg);
     saveLocalSession({ type: 'super', adminId: reg.superAdminId });
     document.getElementById('sa-new-pin').value = '';
     if (recKeyEl) recKeyEl.value = '';
-    showToast('Super Admin credentials updated!', 'emerald');
+    if (syncRes && syncRes.ok) {
+      showToast('Super Admin credentials synced to cloud!', 'emerald');
+    } else {
+      showToast(`Saved locally only — Supabase write blocked (${syncRes?.error || 'check RLS'}).`, 'amber');
+    }
   });
 
   // Super Admin Password Reset (Verified via Master Recovery Key or Supabase Project Ref before custom key is set)
@@ -5535,9 +5557,13 @@ alter publication supabase_realtime add table public.erp_store;`;
           reg.superAdminId = newId;
         }
         reg.superAdminPin = p1;
-        saveSuperRegistry(reg);
+        const syncRes = await saveSuperRegistry(reg);
         closeModal();
-        showToast(`Super Admin password reset! Sign in with ID: ${reg.superAdminId}`, 'emerald');
+        if (syncRes && syncRes.ok) {
+          showToast(`Super Admin password synced to cloud! Sign in with ID: ${reg.superAdminId}`, 'emerald');
+        } else {
+          showToast(`Saved on this tab only — Supabase write blocked (${syncRes?.error || 'check RLS'}).`, 'amber');
+        }
       });
     });
   }
