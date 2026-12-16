@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stonepulse-erp-pwa-v9';
+const CACHE_NAME = 'stonepulse-erp-pwa-v12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,12 +27,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  // Never cache live Supabase REST/Realtime traffic
   if (url.includes('supabase.co') || url.includes('/rest/v1/') || url.includes('/realtime/v1/')) {
     return;
   }
+  const isNav = event.request.mode === 'navigate' || url.endsWith('/index.html') || url.endsWith('/');
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, isNav ? { cache: 'no-store' } : undefined)
       .then((res) => {
         const clone = res.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
