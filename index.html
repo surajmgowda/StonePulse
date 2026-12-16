@@ -3717,68 +3717,130 @@ alter publication supabase_realtime add table public.erp_store;`;
     const resetSiteBtn = document.getElementById('owner-reset-site-btn');
     if (resetSiteBtn) {
       resetSiteBtn.addEventListener('click', () => {
-        openModal('Owner Reset — Whole Website', `
+        const resetItems = [
+          { id: 'tickets', label: 'Weighbridge Tickets & Gate State', desc: 'Clears all Pass 1 / Pass 2 weighbridge tickets & unlocks day lock', checked: true },
+          { id: 'invoices', label: 'GST Invoices & Party Balances', desc: 'Clears all tax invoices and resets party outstanding & overdue days to 0', checked: true },
+          { id: 'fuel', label: 'Fuel Dispensing & Tank Dip Logs', desc: 'Clears diesel issue logs, wear logs & resets bulk tank counters', checked: true },
+          { id: 'hr', label: 'Geo-Attendance, Tips & Petty Cash', desc: 'Clears staff check-ins, driver tip logs & petty cash vouchers', checked: true },
+          { id: 'audit', label: 'Tamper Audit Trail & Sync Queue', desc: 'Clears audit event history and pending offline queue', checked: false },
+          { id: 'vehicles', label: 'Fleet Master & Vehicles', desc: 'Removes all registered own & buyer trucks from Fleet Master', checked: false },
+          { id: 'parties', label: 'Buyer / Party Master List', desc: 'Removes all saved buyer/customer GSTIN & credit profiles', checked: false },
+          { id: 'materials', label: 'Material Rates & Tax Master', desc: 'Restores 9 material grades, rates & bulk densities to defaults', checked: false },
+          { id: 'settings', label: 'Company Profile, Logo & Hardware Settings', desc: 'Resets company info, logo, gate, digest & security preferences', checked: false },
+          { id: 'staff', label: 'Non-Owner Staff Accounts', desc: 'Removes all staff accounts (keeps your current Owner login active)', checked: false }
+        ];
+        openModal('Selective Reset — Choose What to Reset', `
           <div class="space-y-3 text-xs">
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-semibold">
-              This action permanently resets the ERP database in this browser. Download a JSON backup first if you need to keep existing records.
+              Select the exact sections you want to reset. Unchecked data stays intact and syncs live to cloud.
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Reset Mode</label>
-              <select id="reset-mode-select" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 bg-white font-semibold">
-                <option value="blank">Fresh Plant Start (Clear all tickets, invoices, fuel &amp; attendance; keep fleet, company &amp; staff)</option>
-                <option value="factory">Full Factory Reset (Restore default demo dataset &amp; default PINs)</option>
-              </select>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-700">Reset Checklist</span>
+              <div class="flex items-center gap-1.5">
+                <button id="rs-preset-ops" type="button" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px]">Logs Only</button>
+                <button id="rs-preset-all" type="button" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold text-[11px]">Select All</button>
+                <button id="rs-preset-none" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Clear All</button>
+              </div>
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Owner PIN</label>
-              <input id="reset-owner-pin" type="password" placeholder="Enter Owner PIN" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+            <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 border border-slate-200 rounded-xl p-2.5 bg-slate-50">
+              ${resetItems.map(item => `
+                <label class="flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-amber-300 cursor-pointer">
+                  <input type="checkbox" class="rs-check mt-0.5 w-4 h-4 accent-rose-600 rounded" value="${item.id}" ${item.checked ? 'checked' : ''} />
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900">${item.label}</div>
+                    <div class="text-[11px] text-slate-500">${item.desc}</div>
+                  </div>
+                </label>
+              `).join('')}
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Type <span class="font-mono-num text-rose-700">RESET</span> to confirm</label>
-              <input id="reset-confirm-word" type="text" placeholder="RESET" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1" for="reset-owner-pin">Owner Password / PIN</label>
+                <input id="reset-owner-pin" type="password" placeholder="Enter Owner password" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1" for="reset-confirm-word">Type <span class="font-mono-num text-rose-700">RESET</span> to confirm</label>
+                <input id="reset-confirm-word" type="text" placeholder="RESET" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase" />
+              </div>
             </div>
           </div>
         `, `
           <button id="rs-cancel" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
-          <button id="rs-confirm" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Execute Reset</button>
+          <button id="rs-confirm" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Reset Selected Items</button>
         `);
+        document.getElementById('rs-preset-ops').addEventListener('click', () => {
+          const ops = new Set(['tickets', 'invoices', 'fuel', 'hr']);
+          document.querySelectorAll('.rs-check').forEach(cb => { cb.checked = ops.has(cb.value); });
+        });
+        document.getElementById('rs-preset-all').addEventListener('click', () => {
+          document.querySelectorAll('.rs-check').forEach(cb => { cb.checked = true; });
+        });
+        document.getElementById('rs-preset-none').addEventListener('click', () => {
+          document.querySelectorAll('.rs-check').forEach(cb => { cb.checked = false; });
+        });
         document.getElementById('rs-cancel').addEventListener('click', closeModal);
         document.getElementById('rs-confirm').addEventListener('click', () => {
+          const selected = Array.from(document.querySelectorAll('.rs-check:checked')).map(cb => cb.value);
+          if (!selected.length) { showToast('Select at least one item from the checklist to reset.', 'rose'); return; }
           const pin = document.getElementById('reset-owner-pin').value.trim();
           const word = document.getElementById('reset-confirm-word').value.trim().toUpperCase();
-          const mode = document.getElementById('reset-mode-select').value;
-          if (pin !== getOwnerPin()) { showToast('Invalid Owner PIN', 'rose'); return; }
-          if (word !== 'RESET') { showToast('Type RESET in confirmation box', 'rose'); return; }
-          try { localStorage.removeItem(getStorageKey(activeCrusherCode)); } catch (e) {}
-          if (mode === 'blank') {
-            const keptStaff = state.staffAccounts;
-            const keptSettings = state.settings;
-            const keptCompany = state.company;
-            const keptMaterials = state.materials;
-            const keptVehicles = state.vehicles;
-            const keptParties = state.parties.map(p => ({ ...p, outstanding: 0, overdueDays: 0 }));
-            state = createDefaultState();
-            state.staffAccounts = keptStaff;
-            state.settings = keptSettings;
-            state.company = keptCompany;
-            state.materials = keptMaterials;
-            state.vehicles = keptVehicles;
-            state.parties = keptParties;
+          if (pin !== getOwnerPin()) { showToast('Invalid Owner password / PIN.', 'rose'); return; }
+          if (word !== 'RESET') { showToast('Type RESET in confirmation box.', 'rose'); return; }
+
+          const sel = new Set(selected);
+          const def = createDefaultState();
+
+          if (sel.has('tickets')) {
             state.tickets = [];
+            state.dayLocked = false;
+            state.dayLockedAt = null;
+            state.boomBarrierUnlocked = false;
+            state.boomBarrierReason = 'Awaiting Pass 2 & Bill Clearance';
+          }
+          if (sel.has('invoices')) {
             state.invoices = [];
+            state.parties = (state.parties || []).map(p => ({ ...p, outstanding: 0, overdueDays: 0 }));
+          }
+          if (sel.has('fuel')) {
             state.fuelLogs = [];
+            state.wearLogs = [];
+            if (state.fuelTank) {
+              state.fuelTank.openingDipLiters = 0;
+              state.fuelTank.inwardTankerLiters = 0;
+              state.fuelTank.physicalClosingDipLiters = 0;
+            }
+          }
+          if (sel.has('hr')) {
             state.attendance = [];
             state.pettyCash = [];
-            state.offlineQueue = [];
-            state.auditTrail = [{ id: 'AUD-001', time: nowISTTime(), actor: 'Owner', type: 'WEBSITE_RESET', detail: 'Owner executed Fresh Plant Start reset (all operational logs cleared).', severity: 'critical' }];
-          } else {
-            state = createDefaultState();
-            addAudit('FACTORY_RESET', 'Owner executed Full Factory Reset to default configuration.', 'critical');
           }
+          if (sel.has('vehicles')) {
+            state.vehicles = [];
+          }
+          if (sel.has('parties')) {
+            state.parties = [];
+          }
+          if (sel.has('materials')) {
+            state.materials = def.materials;
+          }
+          if (sel.has('settings')) {
+            state.settings = def.settings;
+            state.company = def.company;
+          }
+          if (sel.has('staff')) {
+            state.staffAccounts = (state.staffAccounts || []).filter(s => s.id === state.currentStaffId || s.roleId === 'owner');
+          }
+          if (sel.has('audit')) {
+            state.offlineQueue = [];
+            state.auditTrail = [{ id: 'AUD-001', time: nowISTTime(), actor: 'Owner', type: 'SELECTIVE_RESET', detail: `Owner reset selected modules: ${selected.join(', ')}.`, severity: 'critical' }];
+          } else {
+            addAudit('SELECTIVE_RESET', `Owner reset selected modules: ${selected.join(', ')}.`, 'critical');
+          }
+
           saveState();
           closeModal();
           renderShell();
-          showToast(mode === 'blank' ? 'Fresh Plant Start completed!' : 'Website restored to factory defaults!', 'amber');
+          showToast(`Reset completed for ${selected.length} selected section(s).`, 'amber');
         });
       });
     }
