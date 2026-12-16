@@ -78,7 +78,7 @@
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
 
   <!-- Toast Stack -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- Hardened Multi-Crusher Login & Isolated Super-Admin Overlay -->
   <div id="lock-screen" class="hidden fixed inset-0 z-[70] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -161,7 +161,7 @@
       <!-- Create New Crusher Unit -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
         <h3 class="text-sm font-extrabold text-white">Provision New Crusher Unit</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div>
             <label class="block text-slate-400 font-semibold mb-1" for="sa-code">Crusher Code (Unique ID)</label>
             <input id="sa-code" type="text" placeholder="e.g. KAVERI-01" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num uppercase text-white" />
@@ -175,12 +175,16 @@
             <input id="sa-owner-name" type="text" placeholder="e.g. Ramesh Gowda" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 text-white" />
           </div>
           <div>
-            <label class="block text-slate-400 font-semibold mb-1" for="sa-owner-pin">Initial Owner 6-Digit PIN</label>
-            <input id="sa-owner-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
+            <label class="block text-slate-400 font-semibold mb-1" for="sa-owner-empid">Owner Employee ID (Auto if blank)</label>
+            <input id="sa-owner-empid" type="text" placeholder="Auto: CODE-OWN-01" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num uppercase text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 font-semibold mb-1" for="sa-owner-pin">Initial Owner Password</label>
+            <input id="sa-owner-pin" type="password" autocomplete="new-password" placeholder="Letters, numbers &amp; symbol" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400">Creates an isolated workspace with Owner ID <span class="font-mono-num text-amber-300">OWN-01</span>. Owner should change PIN after first login.</span>
+          <span class="text-[11px] text-slate-400">Creates an isolated workspace and displays the generated Owner Employee ID immediately.</span>
           <button id="sa-create-crusher-btn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Create Crusher Unit</button>
         </div>
       </div>
@@ -197,10 +201,10 @@
       <!-- Super Admin PIN Change -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-xs">
         <div class="flex-1">
-          <label class="block text-slate-300 font-bold mb-1" for="sa-new-pin">Update Super Admin PIN (6 Digits)</label>
-          <input id="sa-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter new 6-digit Super Admin PIN" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
+          <label class="block text-slate-300 font-bold mb-1" for="sa-new-pin">Update Super Admin PIN / Password</label>
+          <input id="sa-new-pin" type="password" autocomplete="new-password" placeholder="Enter new PIN or password (min 4 chars)" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
         </div>
-        <button id="sa-save-pin-btn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold">Update Super Admin PIN</button>
+        <button id="sa-save-pin-btn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold">Update Super Admin Password</button>
       </div>
     </div>
   </div>
@@ -257,6 +261,10 @@
             <span id="desktop-queue-count" class="font-mono-num font-bold text-amber-300">0 pending</span>
           </div>
         </div>
+        <button id="desktop-my-pin-btn" type="button" class="w-full py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-amber-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>Change My PIN</span>
+        </button>
         <button id="desktop-lock-btn" type="button" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>Sign Out / Lock</span>
@@ -305,6 +313,11 @@
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
               <span id="mobile-role-short">Owner</span>
             </div>
+
+            <!-- Self-Service Change My PIN Button (Visible to All Logged-In Staff & Owner) -->
+            <button id="header-my-pin-btn" type="button" title="Change My PIN / Password" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-700 transition">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </button>
 
             <!-- Native PWA Install Button -->
             <button id="pwa-install-btn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-xs">
@@ -359,7 +372,7 @@
   </nav>
 
   <!-- Generic Slide-Up Modal / Bottom Sheet -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="modal-panel" class="sheet-enter w-full sm:max-w-2xl max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <h3 id="modal-title" class="text-sm sm:text-base font-extrabold text-slate-900">Modal</h3>
@@ -474,6 +487,9 @@
       if (btnLabel) btnLabel.textContent = 'Sign In to Crusher';
       if (unbindBtn) unbindBtn.classList.add('hidden');
     }
+  }
+  function isStrongOwnerPassword(pwd) {
+    return typeof pwd === 'string' && pwd.length >= 4 && /[A-Za-z]/.test(pwd) && /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd);
   }
   function getStorageKey(code) {
     return 'stonepulse_erp_pwa_v1_' + (code || activeCrusherCode || 'DEFAULT').toUpperCase();
@@ -3027,7 +3043,7 @@ alter publication supabase_realtime add table public.erp_store;`;
           <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-extrabold text-slate-900">Staff Accounts &amp; Password / PIN Control</h4>
-              <p class="text-xs text-slate-500">Create staff logins, change 6-digit PINs/passwords, suspend access, or remove accounts. Account switching is strictly disabled.</p>
+              <p class="text-xs text-slate-500">Create staff logins, change PINs or passwords, suspend access, or remove accounts. Account switching is strictly disabled.</p>
             </div>
             <button id="staff-create-btn" type="button" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold flex items-center gap-1.5 transition">
               <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -3413,7 +3429,7 @@ alter publication supabase_realtime add table public.erp_store;`;
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="block font-bold mb-1">Phone Number</label><input id="ns-phone" type="text" placeholder="+91-98450-XXXXX" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" /></div>
-              <div><label class="block font-bold mb-1">6-Digit Login PIN / Password</label><input id="ns-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" /></div>
+              <div><label class="block font-bold mb-1">Login PIN / Password</label><input id="ns-pin" type="password" autocomplete="new-password" placeholder="Min 4 chars" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" /></div>
             </div>
             <div><label class="block font-bold mb-1">Bound Device Label</label><input id="ns-device" type="text" value="Mobile PWA (Device-Bound)" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" /></div>
           </div>
@@ -3429,7 +3445,7 @@ alter publication supabase_realtime add table public.erp_store;`;
           const pin = document.getElementById('ns-pin').value.trim();
           const deviceBound = document.getElementById('ns-device').value.trim() || 'Mobile PWA';
           if (!name) { showToast('Enter staff full name', 'rose'); return; }
-          if (!/^\d{6}$/.test(pin)) { showToast('PIN/Password must be exactly 6 digits', 'rose'); return; }
+          if (pin.length < 4) { showToast('PIN / Password must be at least 4 characters', 'rose'); return; }
           const seq = (state.staffAccounts.length + 1).toString().padStart(2, '0');
           const empId = roleId.slice(0, 3).toUpperCase() + '-' + seq;
           state.staffAccounts.push({ id: 'STF-' + Date.now(), name, empId, roleId, phone, pin, active: true, deviceBound });
@@ -3466,8 +3482,8 @@ alter publication supabase_realtime add table public.erp_store;`;
                 <input id="es-phone" type="text" value="${st.phone}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
               </div>
               <div>
-                <label class="block font-bold mb-1">New 6-Digit PIN (Optional)</label>
-                <input id="es-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Leave blank to keep current" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+                <label class="block font-bold mb-1">New PIN / Password (Optional)</label>
+                <input id="es-pin" type="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
               </div>
             </div>
             <div>
@@ -3487,7 +3503,10 @@ alter publication supabase_realtime add table public.erp_store;`;
           const newPin = document.getElementById('es-pin').value.trim();
           const newDevice = document.getElementById('es-device').value.trim() || st.deviceBound;
           if (!newName) { showToast('Staff name cannot be empty', 'rose'); return; }
-          if (newPin && !/^\d{6}$/.test(newPin)) { showToast('PIN/Password must be exactly 6 digits', 'rose'); return; }
+          if (newPin) {
+            if (st.roleId === 'owner' && !isStrongOwnerPassword(newPin)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
+            if (newPin.length < 4) { showToast('PIN / Password must be at least 4 characters', 'rose'); return; }
+          }
           st.name = newName;
           if (st.roleId !== 'owner') st.roleId = newRole;
           st.phone = newPhone;
@@ -3508,9 +3527,9 @@ alter publication supabase_realtime add table public.erp_store;`;
         if (!st) return;
         openModal(`Change PIN / Password — ${st.name}`, `
           <div class="space-y-3 text-xs">
-            <p class="text-slate-600">Set a new 6-digit login PIN for <span class="font-bold text-slate-900">${st.name} (${st.empId})</span>.</p>
-            <div><label class="block font-bold mb-1">New 6-Digit PIN</label><input id="cp-new" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-base tracking-widest" /></div>
-            <div><label class="block font-bold mb-1">Confirm New PIN</label><input id="cp-confirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-base tracking-widest" /></div>
+            <p class="text-slate-600">Set a new PIN or password for <span class="font-bold text-slate-900">${st.name} (${st.empId})</span>.</p>
+            <div><label class="block font-bold mb-1">New PIN / Password</label><input id="cp-new" type="password" autocomplete="new-password" placeholder="Enter new PIN or password (min 4 chars)" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-sm" /></div>
+            <div><label class="block font-bold mb-1">Confirm New PIN / Password</label><input id="cp-confirm" type="password" autocomplete="new-password" placeholder="Re-enter new PIN or password" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-sm" /></div>
           </div>
         `, `
           <button id="cp-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
@@ -3520,7 +3539,8 @@ alter publication supabase_realtime add table public.erp_store;`;
         document.getElementById('cp-save').addEventListener('click', () => {
           const p1 = document.getElementById('cp-new').value.trim();
           const p2 = document.getElementById('cp-confirm').value.trim();
-          if (!/^\d{6}$/.test(p1)) { showToast('PIN must be exactly 6 digits', 'rose'); return; }
+          if (st.roleId === 'owner' && !isStrongOwnerPassword(p1)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
+          if (p1.length < 4) { showToast('PIN / Password must be at least 4 characters', 'rose'); return; }
           if (p1 !== p2) { showToast('PIN entries do not match', 'rose'); return; }
           st.pin = p1;
           addAudit('STAFF_PIN_CHANGED', `Owner updated login PIN for ${st.name} (${st.empId}).`, 'critical');
@@ -4157,6 +4177,10 @@ alter publication supabase_realtime add table public.erp_store;`;
             <i data-lucide="${ok ? 'chevron-right' : 'lock'}" class="w-4 h-4"></i>
           </button>`;
         }).join('')}
+        <button id="sheet-my-pin-btn" type="button" class="w-full min-h-[46px] mt-2 rounded-xl border border-amber-300 bg-amber-50 text-slate-900 text-xs font-bold flex items-center justify-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i>
+          <span>Change My PIN / Password</span>
+        </button>
         <button id="sheet-lock-btn" type="button" class="w-full min-h-[46px] mt-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold flex items-center justify-center gap-2">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>Sign Out / Lock Terminal</span>
@@ -4169,6 +4193,8 @@ alter publication supabase_realtime add table public.erp_store;`;
         switchTab(btn.dataset.sheetNav);
       });
     });
+    const smpBtn = document.getElementById('sheet-my-pin-btn');
+    if (smpBtn) smpBtn.addEventListener('click', () => { closeModal(); openSelfPinModal(); });
     document.getElementById('sheet-lock-btn').addEventListener('click', () => {
       closeModal();
       document.getElementById('lock-screen').classList.remove('hidden');
@@ -4278,11 +4304,11 @@ alter publication supabase_realtime add table public.erp_store;`;
             <span class="text-xs font-bold text-white">${c.name}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${c.active ? 'ACTIVE' : 'SUSPENDED'}</span>
           </div>
-          <div class="text-[11px] text-slate-400 mt-1">Provisioned: ${c.createdAt} &bull; Operational data &amp; accounts: <span class="text-slate-300 font-semibold">Locked / Private to Crusher</span></div>
+          <div class="text-[11px] text-slate-400 mt-1">Owner Employee ID: <span class="font-mono-num text-amber-300 font-bold">${c.ownerEmpId || 'OWN-01'}</span> &bull; Provisioned: ${c.createdAt} &bull; Operational data: <span class="text-slate-300 font-semibold">Locked / Private</span></div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button data-sa-link="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300">Copy Direct App Link</button>
-          <button data-sa-rename="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Edit Name</button>
+          <button data-sa-rename="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Edit Details</button>
           <button data-sa-toggle="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}">
             ${c.active ? 'Suspend License' : 'Activate License'}
           </button>
@@ -4304,26 +4330,73 @@ alter publication supabase_realtime add table public.erp_store;`;
     document.querySelectorAll('[data-sa-rename]').forEach(btn => {
       btn.addEventListener('click', () => {
         const reg2 = loadSuperRegistry();
-        const target = reg2.crushers.find(x => x.code === btn.dataset.saRename);
+        const oldCode = btn.dataset.saRename;
+        const target = reg2.crushers.find(x => x.code === oldCode);
         if (!target) return;
-        openModal(`Rename Crusher Unit — ${target.code}`, `
+        openModal(`Edit Crusher Details — ${target.code}`, `
           <div class="space-y-3 text-xs">
-            <label class="block font-bold text-slate-700">Crusher Unit Display Name</label>
-            <input id="sa-rename-input" type="text" value="${target.name}" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-semibold" />
+            <div>
+              <label class="block font-bold text-slate-700 mb-1" for="sa-edit-code-input">Crusher Code (Unique Login ID)</label>
+              <input id="sa-edit-code-input" type="text" value="${target.code}" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1" for="sa-rename-input">Crusher Unit Display Name</label>
+              <input id="sa-rename-input" type="text" value="${target.name}" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-semibold" />
+            </div>
           </div>
         `, `
-          <button id="sa-rn-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
-          <button id="sa-rn-save" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Save Name</button>
+          <button id="sa-rn-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancel</button>
+          <button id="sa-rn-save" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Save Details</button>
         `);
         document.getElementById('sa-rn-cancel').addEventListener('click', closeModal);
-        document.getElementById('sa-rn-save').addEventListener('click', () => {
+        document.getElementById('sa-rn-save').addEventListener('click', async () => {
+          const newCode = document.getElementById('sa-edit-code-input').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
           const newName = document.getElementById('sa-rename-input').value.trim();
-          if (!newName) { showToast('Enter a valid crusher name', 'rose'); return; }
+          if (!newCode || !newName) { showToast('Enter both a valid crusher code and name.', 'rose'); return; }
+          if (newCode !== oldCode && reg2.crushers.some(x => x.code === newCode)) {
+            showToast(`Crusher Code "${newCode}" already exists.`, 'rose');
+            return;
+          }
+          if (newCode !== oldCode) {
+            try {
+              const oldRaw = localStorage.getItem(getStorageKey(oldCode));
+              if (oldRaw) {
+                const parsed = JSON.parse(oldRaw);
+                if (parsed && parsed.company) parsed.company.name = newName;
+                localStorage.setItem(getStorageKey(newCode), JSON.stringify(parsed));
+                localStorage.removeItem(getStorageKey(oldCode));
+              }
+              if (activeCrusherCode === oldCode) {
+                activeCrusherCode = newCode;
+                localStorage.setItem(ACTIVE_CRUSHER_KEY, newCode);
+              }
+              if (boundCrusherCode === oldCode) {
+                boundCrusherCode = newCode;
+                localStorage.setItem(BOUND_CRUSHER_KEY, newCode);
+              }
+            } catch (e) {}
+            if (supaClient && !state.isOffline) {
+              try {
+                const { data } = await supaClient.from('erp_store').select('payload').eq('id', 'crusher-' + oldCode.toLowerCase()).maybeSingle();
+                if (data && data.payload) {
+                  const p = data.payload;
+                  if (p.company) p.company.name = newName;
+                  await supaClient.from('erp_store').upsert({
+                    id: 'crusher-' + newCode.toLowerCase(),
+                    payload: p,
+                    updated_by: 'SUPER-ADMIN',
+                    updated_at: new Date().toISOString()
+                  });
+                }
+              } catch (e) {}
+            }
+          }
+          target.code = newCode;
           target.name = newName;
           saveSuperRegistry(reg2);
           closeModal();
           renderSuperAdminList();
-          showToast(`Renamed ${target.code} to "${newName}"`, 'emerald');
+          showToast(`Updated ${newCode} ("${newName}")`, 'emerald');
         });
       });
     });
@@ -4475,20 +4548,22 @@ alter publication supabase_realtime add table public.erp_store;`;
     const code = document.getElementById('sa-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
     const name = document.getElementById('sa-name').value.trim();
     const ownerName = document.getElementById('sa-owner-name').value.trim();
+    const rawEmpId = (document.getElementById('sa-owner-empid').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const ownerEmpId = rawEmpId || (code.slice(0, 4) + '-OWN-01');
     const ownerPin = document.getElementById('sa-owner-pin').value.trim();
     if (!code || !name || !ownerName) { showToast('Enter Crusher Code, Name, and Owner Name.', 'rose'); return; }
-    if (!/^\d{6}$/.test(ownerPin)) { showToast('Initial Owner PIN must be 6 digits.', 'rose'); return; }
+    if (!isStrongOwnerPassword(ownerPin)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
     const reg = loadSuperRegistry();
     if (reg.crushers.some(c => c.code === code)) { showToast('Crusher Code already exists.', 'rose'); return; }
 
-    reg.crushers.push({ code, name, active: true, createdAt: '16-Dec-2026' });
+    reg.crushers.push({ code, name, ownerEmpId, active: true, createdAt: '16-Dec-2026' });
     saveSuperRegistry(reg);
 
     // Seed isolated blank tenant state with ONLY the initial Owner account (no Super-Admin backdoor)
     const fresh = createDefaultState();
     fresh.company = { name, shortName: code, subtitle: 'Stone Crushers & M-Sand', address: 'Update Plant Address in Settings', gstin: '29XXXXXXXXXXXXX', pan: 'XXXXXXXXXX', phone: '+91-00000-00000', stateCode: '29' };
     fresh.staffAccounts = [
-      { id: 'STF-' + Date.now(), name: ownerName, empId: 'OWN-01', roleId: 'owner', phone: '+91-00000-00000', pin: ownerPin, active: true, deviceBound: 'Owner Primary' }
+      { id: 'STF-' + Date.now(), name: ownerName, empId: ownerEmpId, roleId: 'owner', phone: '+91-00000-00000', pin: ownerPin, active: true, deviceBound: 'Owner Primary' }
     ];
     fresh.tickets = [];
     fresh.invoices = [];
@@ -4511,14 +4586,38 @@ alter publication supabase_realtime add table public.erp_store;`;
     document.getElementById('sa-code').value = '';
     document.getElementById('sa-name').value = '';
     document.getElementById('sa-owner-name').value = '';
+    document.getElementById('sa-owner-empid').value = '';
     document.getElementById('sa-owner-pin').value = '';
     renderSuperAdminList();
-    showToast(`Provisioned ${code}! Owner login: ${code} / OWN-01`, 'emerald');
+    openModal('Crusher Unit Created', `
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-600">Share these login details with the crusher owner. Operational data remains strictly isolated from Super Admin.</p>
+        <div class="rounded-xl bg-slate-900 text-slate-100 p-4 space-y-2 font-mono-num">
+          <div class="flex justify-between gap-2"><span class="text-slate-400">Crusher Code:</span><span class="font-bold text-amber-400">${code}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-400">Crusher Name:</span><span class="font-sans font-bold text-white text-right">${name}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-400">Owner Name:</span><span class="font-sans font-semibold text-white text-right">${ownerName}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-400">Owner Employee ID:</span><span class="font-bold text-emerald-400">${ownerEmpId}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-400">Direct App Link:</span><span class="text-sky-300 truncate max-w-[200px]">${getDirectCrusherUrl(code)}</span></div>
+        </div>
+      </div>
+    `, `
+      <button id="sa-created-copy" type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Copy Login Info</button>
+      <button id="sa-created-ok" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Done</button>
+    `);
+    document.getElementById('sa-created-ok').addEventListener('click', closeModal);
+    document.getElementById('sa-created-copy').addEventListener('click', () => {
+      const txt = `StonePulse Login\nCrusher Code: ${code}\nOwner Employee ID: ${ownerEmpId}\nDirect App Link: ${getDirectCrusherUrl(code)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Login info copied!', 'emerald')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    });
   });
 
   document.getElementById('sa-save-pin-btn').addEventListener('click', () => {
     const np = document.getElementById('sa-new-pin').value.trim();
-    if (!/^\d{6}$/.test(np)) { showToast('Super Admin PIN must be 6 digits.', 'rose'); return; }
+    if (np.length < 4) { showToast('Super Admin PIN / Password must be at least 4 characters.', 'rose'); return; }
     const reg = loadSuperRegistry();
     reg.superAdminPin = np;
     saveSuperRegistry(reg);
@@ -4545,6 +4644,51 @@ alter publication supabase_realtime add table public.erp_store;`;
       showToast('Copy failed — use supabase-schema.sql from the ZIP.', 'amber');
     }
   }
+
+  function openSelfPinModal() {
+    const me = (state.staffAccounts || []).find(s => s.id === state.currentStaffId);
+    if (!me) { showToast('Sign in first to change your PIN.', 'rose'); return; }
+    openModal(`Change My PIN — ${me.name} (${me.empId})`, `
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-600">Update your personal login PIN or password. This syncs live across your crusher workspace.</p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" for="self-pin-curr">Current PIN / Password</label>
+          <input id="self-pin-curr" type="password" autocomplete="current-password" placeholder="Enter current PIN or password" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" for="self-pin-new">New PIN / Password</label>
+          <input id="self-pin-new" type="password" autocomplete="new-password" placeholder="Enter new PIN or password (min 4 chars)" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1" for="self-pin-confirm">Confirm New PIN / Password</label>
+          <input id="self-pin-confirm" type="password" autocomplete="new-password" placeholder="Re-enter new PIN or password" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num text-sm" />
+        </div>
+      </div>
+    `, `
+      <button id="self-pin-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancel</button>
+      <button id="self-pin-save" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Update My PIN</button>
+    `);
+    document.getElementById('self-pin-cancel').addEventListener('click', closeModal);
+    document.getElementById('self-pin-save').addEventListener('click', () => {
+      const curr = document.getElementById('self-pin-curr').value.trim();
+      const np = document.getElementById('self-pin-new').value.trim();
+      const cp = document.getElementById('self-pin-confirm').value.trim();
+      if (curr !== me.pin) { showToast('Current PIN is incorrect.', 'rose'); return; }
+      if (me.roleId === 'owner' && !isStrongOwnerPassword(np)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
+      if (np.length < 4) { showToast('New PIN / Password must be at least 4 characters.', 'rose'); return; }
+      if (np !== cp) { showToast('New PIN and confirmation do not match.', 'rose'); return; }
+      me.pin = np;
+      addAudit('SELF_PIN_CHANGED', `${me.name} (${me.empId}) changed their personal login PIN.`);
+      saveState();
+      closeModal();
+      showToast('Your personal PIN has been updated!', 'emerald');
+    });
+  }
+
+  const dMyPin = document.getElementById('desktop-my-pin-btn');
+  if (dMyPin) dMyPin.addEventListener('click', openSelfPinModal);
+  const hMyPin = document.getElementById('header-my-pin-btn');
+  if (hMyPin) hMyPin.addEventListener('click', openSelfPinModal);
 
   // Boot — require authentication if no active crusher or staff session is set
   applyLoginBindingUI();
