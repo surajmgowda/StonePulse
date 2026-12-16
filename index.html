@@ -2015,10 +2015,13 @@ alter publication supabase_realtime add table public.erp_store;`;
   // MODULE B: TAMPER-PROOF DUAL-PASS WEIGHBRIDGE
   // -------------------------------------------------------------------------
   function renderWeighbridge(container) {
-    const sim = state.wbSim;
-    const openTickets = state.tickets.filter(t => t.status === 'OPEN_PASS1');
-    const selectedVehicle = getVehicle(sim.selectedVehicleId) || state.vehicles[0];
+    const sim = state.wbSim || (state.wbSim = { mode: 'PASS1', liveWeightKg: 0, stable: true, hardwareOnline: true, selectedVehicleId: '', selectedPartyId: '', selectedMaterialId: 'msand', selectedOpenTicketId: '' });
+    const weighableVehicles = (state.vehicles || []).filter(v => v.baselineTareKg > 0);
+    const openTickets = (state.tickets || []).filter(t => t.status === 'OPEN_PASS1');
+    const selectedVehicle = getVehicle(sim.selectedVehicleId) || weighableVehicles[0] || (state.vehicles || [])[0] || null;
+    if (selectedVehicle && sim.selectedVehicleId !== selectedVehicle.id) sim.selectedVehicleId = selectedVehicle.id;
     const selectedOpen = openTickets.find(t => t.id === sim.selectedOpenTicketId) || openTickets[0] || null;
+    const isVehBlocked = selectedVehicle ? (selectedVehicle.blacklisted || selectedVehicle.permitDays < 0) : false;
 
     // Tare variance check for Pass 1
     let varianceKg = 0;
@@ -2090,7 +2093,7 @@ alter publication supabase_realtime add table public.erp_store;`;
                   <span class="text-emerald-400">ANPR ${state.settings.anprEnabled ? 'ON' : 'OFF'}</span>
                 </div>
                 <div class="h-14 rounded-lg border border-dashed border-amber-400/50 flex flex-col items-center justify-center bg-slate-950/70">
-                  <span class="font-mono-num text-xs font-extrabold text-amber-300">${sim.mode === 'PASS1' ? (selectedVehicle ? selectedVehicle.regNo : 'NO TRUCK') : (selectedOpen ? getVehicle(selectedOpen.vehicleId).regNo : 'IDLE')}</span>
+                  <span class="font-mono-num text-xs font-extrabold text-amber-300">${sim.mode === 'PASS1' ? (selectedVehicle ? selectedVehicle.regNo : 'NO TRUCK') : (selectedOpen ? (getVehicle(selectedOpen.vehicleId)?.regNo || 'TRUCK') : 'IDLE')}</span>
                   <span class="text-[9px] text-slate-400 mt-0.5">Plate Confidence: 99.2%</span>
                 </div>
               </div>
@@ -2119,47 +2122,55 @@ alter publication supabase_realtime add table public.erp_store;`;
           </div>
 
           ${sim.mode === 'PASS1' ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1" for="wb-vehicle">Registered Vehicle (RFID/Plate)</label>
-                <select id="wb-vehicle" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-xs font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                  ${state.vehicles.filter(v => v.baselineTareKg > 0).map(v => `<option value="${v.id}" ${v.id === sim.selectedVehicleId ? 'selected' : ''}>${v.regNo} — ${v.type} ${v.blacklisted ? '[BLACKLISTED]' : ''}</option>`).join('')}
-                </select>
+            ${!selectedVehicle ? `
+              <div class="p-6 text-center rounded-xl bg-amber-50/70 border border-dashed border-amber-300 space-y-3">
+                <p class="text-sm font-extrabold text-slate-900">No Trucks Registered Yet</p>
+                <p class="text-xs text-slate-600">Register your first truck with its empty tare weight in Fleet Master to start Pass 1 weighbridge entries.</p>
+                <button id="wb-go-fleet-btn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-extrabold transition">Add First Truck in Fleet Master</button>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1" for="wb-party">Buyer / Party Account</label>
-                <select id="wb-party" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-xs font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                  ${state.parties.map(p => `<option value="${p.id}" ${p.id === sim.selectedPartyId ? 'selected' : ''}>${p.name}</option>`).join('')}
-                </select>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1" for="wb-material">Material &amp; Grade Catalog</label>
-                <select id="wb-material" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-xs font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                  ${getMaterials().map(m => `<option value="${m.id}" ${m.id === sim.selectedMaterialId ? 'selected' : ''}>${m.name} [HSN ${m.hsn}] — ${m.bay} (${m.densityCftPerMt} CFT/MT)</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <!-- Tare Fraud Guardrail Box -->
-            <div class="rounded-xl p-3.5 border ${selectedVehicle.blacklisted || selectedVehicle.permitDays < 0 ? 'bg-rose-50 border-rose-300' : tareBlocked ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-200'}">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-extrabold ${selectedVehicle.blacklisted ? 'text-rose-800' : tareBlocked ? 'text-amber-900' : 'text-emerald-900'}">
-                  ${selectedVehicle.blacklisted ? 'GATE BLOCKED: Vehicle Blacklisted / Expired Permit' : tareBlocked ? 'TARE FRAUD GUARDRAIL TRIGGERED (> ±2.5% or ±150 kg)' : 'Tare Variance Audit: PASS'}
-                </span>
-                <span class="font-mono-num font-bold">Baseline: ${formatInt(selectedVehicle.baselineTareKg)} kg | Diff: ${varianceKg >= 0 ? '+' : ''}${formatInt(varianceKg)} kg (${variancePct >= 0 ? '+' : ''}${variancePct.toFixed(2)}%)</span>
-              </div>
-              ${tareBlocked && !selectedVehicle.blacklisted ? `
-                <div class="mt-2.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                  <input id="wb-override-pin" type="password" placeholder="Enter Manager PIN" class="flex-1 min-h-[38px] rounded-lg border border-amber-400 bg-white px-3 text-xs font-mono-num" />
-                  <span class="text-[11px] text-amber-800 font-medium">Hidden ballast/water-tank check required.</span>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" for="wb-vehicle">Registered Vehicle (RFID/Plate)</label>
+                  <select id="wb-vehicle" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-xs font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    ${weighableVehicles.map(v => `<option value="${v.id}" ${v.id === sim.selectedVehicleId ? 'selected' : ''}>${v.regNo} — ${v.type} ${v.blacklisted ? '[BLACKLISTED]' : ''}</option>`).join('')}
+                  </select>
                 </div>
-              ` : ''}
-            </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" for="wb-party">Buyer / Party Account</label>
+                  <select id="wb-party" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-xs font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    ${(state.parties || []).length ? state.parties.map(p => `<option value="${p.id}" ${p.id === sim.selectedPartyId ? 'selected' : ''}>${p.name}</option>`).join('') : '<option value="WALKIN">Walk-In Cash Buyer</option>'}
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1" for="wb-material">Material &amp; Grade Catalog</label>
+                  <select id="wb-material" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-xs font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    ${getMaterials().map(m => `<option value="${m.id}" ${m.id === sim.selectedMaterialId ? 'selected' : ''}>${m.name} [HSN ${m.hsn}] — ${m.bay} (${m.densityCftPerMt} CFT/MT)</option>`).join('')}
+                  </select>
+                </div>
+              </div>
 
-            <button id="wb-capture-pass1" type="button" ${selectedVehicle.blacklisted || selectedVehicle.permitDays < 0 ? 'disabled' : ''} class="w-full min-h-[46px] rounded-xl font-extrabold text-sm transition flex items-center justify-center gap-2 ${selectedVehicle.blacklisted || selectedVehicle.permitDays < 0 ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 text-amber-400 shadow-lg'}">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Lock Pass 1 Tare Weight &amp; Issue Gate Ticket (Slip A)</span>
-            </button>
+              <!-- Tare Fraud Guardrail Box -->
+              <div class="rounded-xl p-3.5 border ${isVehBlocked ? 'bg-rose-50 border-rose-300' : tareBlocked ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-200'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-extrabold ${isVehBlocked ? 'text-rose-800' : tareBlocked ? 'text-amber-900' : 'text-emerald-900'}">
+                    ${isVehBlocked ? 'GATE BLOCKED: Vehicle Blacklisted / Expired Permit' : tareBlocked ? 'TARE FRAUD GUARDRAIL TRIGGERED (> ±2.5% or ±150 kg)' : 'Tare Variance Audit: PASS'}
+                  </span>
+                  <span class="font-mono-num font-bold">Baseline: ${formatInt(selectedVehicle.baselineTareKg)} kg | Diff: ${varianceKg >= 0 ? '+' : ''}${formatInt(varianceKg)} kg (${variancePct >= 0 ? '+' : ''}${variancePct.toFixed(2)}%)</span>
+                </div>
+                ${tareBlocked && !selectedVehicle.blacklisted ? `
+                  <div class="mt-2.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                    <input id="wb-override-pin" type="password" placeholder="Enter Manager PIN" class="flex-1 min-h-[38px] rounded-lg border border-amber-400 bg-white px-3 text-xs font-mono-num" />
+                    <span class="text-[11px] text-amber-800 font-medium">Hidden ballast/water-tank check required.</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              <button id="wb-capture-pass1" type="button" ${isVehBlocked ? 'disabled' : ''} class="w-full min-h-[46px] rounded-xl font-extrabold text-sm transition flex items-center justify-center gap-2 ${isVehBlocked ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 text-amber-400 shadow-lg'}">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Lock Pass 1 Tare Weight &amp; Issue Gate Ticket (Slip A)</span>
+              </button>
+            `}
           ` : `
             ${openTickets.length === 0 ? `
               <div class="p-8 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300">
@@ -2243,6 +2254,9 @@ alter publication supabase_realtime add table public.erp_store;`;
     `;
 
     // Bindings
+    const goFleetBtn = document.getElementById('wb-go-fleet-btn');
+    if (goFleetBtn) goFleetBtn.addEventListener('click', () => switchTab('fleet'));
+
     document.getElementById('wb-mode-p1').addEventListener('click', () => {
       state.wbSim.mode = 'PASS1';
       const v = getVehicle(state.wbSim.selectedVehicleId);
@@ -2292,7 +2306,8 @@ alter publication supabase_realtime add table public.erp_store;`;
         showToast('Both RFID & ANPR are disabled in Owner Settings.', 'amber');
         return;
       }
-      const eligible = state.vehicles.filter(v => v.baselineTareKg > 0 && !v.blacklisted);
+      const eligible = (state.vehicles || []).filter(v => v.baselineTareKg > 0 && !v.blacklisted);
+      if (!eligible.length) { showToast('Register a truck in Fleet Master first.', 'amber'); return; }
       const pick = eligible[Math.floor(Math.random() * eligible.length)];
       state.wbSim.selectedVehicleId = pick.id;
       state.wbSim.selectedPartyId = pick.partyId;
