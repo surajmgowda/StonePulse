@@ -276,6 +276,7 @@
           <i data-lucide="server-cog" class="w-4 h-4"></i>
           <span>Sign In</span>
         </button>
+        <button id="super-forgot-btn" type="button" class="mt-3 w-full text-center text-xs text-slate-400 hover:text-amber-400 underline transition">Forgot Password? Reset Super Admin</button>
       </div>
 
       <div id="lock-footer-row" class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-400">
@@ -343,7 +344,7 @@
       <!-- Super Admin Credentials (Admin ID & Password) -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs">
         <h3 class="text-sm font-extrabold text-white">Super Admin Credentials</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-slate-300 font-bold mb-1" for="sa-new-id">Super Admin ID</label>
             <input id="sa-new-id" type="text" autocomplete="off" placeholder="Enter unique Super Admin ID" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num uppercase text-white" />
@@ -351,6 +352,10 @@
           <div>
             <label class="block text-slate-300 font-bold mb-1" for="sa-new-pin">New PIN / Password (Optional)</label>
             <input id="sa-new-pin" type="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1" for="sa-recovery-key">Master Recovery Key (For Password Reset)</label>
+            <input id="sa-recovery-key" type="password" autocomplete="new-password" placeholder="Set secret recovery key (min 6 chars)" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
           </div>
         </div>
         <div class="flex justify-end">
@@ -5415,10 +5420,13 @@ alter publication supabase_realtime add table public.erp_store;`;
   document.getElementById('sa-save-pin-btn').addEventListener('click', async () => {
     const newId = normalizeUniqueId(document.getElementById('sa-new-id').value);
     const np = document.getElementById('sa-new-pin').value.trim();
+    const recKeyEl = document.getElementById('sa-recovery-key');
+    const newRecKey = recKeyEl ? recKeyEl.value.trim() : '';
     if (!newId || newId.length < 3) { showToast('Super Admin ID must be at least 3 characters (A-Z, 0-9, -, _).', 'rose'); return; }
     if (np && np.length < 4) { showToast('Super Admin PIN / Password must be at least 4 characters.', 'rose'); return; }
+    if (newRecKey && newRecKey.length < 6) { showToast('Master Recovery Key must be at least 6 characters.', 'rose'); return; }
     if (edgeApiAvailable && getSessionToken()) {
-      const eRes = await callEdgeApi('super_update_credentials', { newId, newPin: np });
+      const eRes = await callEdgeApi('super_update_credentials', { newId, newPin: np, recoveryKey: newRecKey });
       if (!eRes.ok) { showToast(eRes.error || 'Failed to update credentials.', 'rose'); return; }
       const curSess = readLocalSession() || {};
       saveLocalSession({ ...curSess, type: 'super', adminId: eRes.superAdminId || newId });
@@ -5426,6 +5434,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       curReg.superAdminId = eRes.superAdminId || newId;
       try { localStorage.setItem(SUPER_REG_KEY, JSON.stringify(curReg)); } catch (e) {}
       document.getElementById('sa-new-pin').value = '';
+      if (recKeyEl) recKeyEl.value = '';
       showToast('Super Admin credentials updated securely!', 'emerald');
       return;
     }
@@ -5438,14 +5447,100 @@ alter publication supabase_realtime add table public.erp_store;`;
     );
     if (conflict) { showToast(`ID "${newId}" is already used by a crusher or employee. Choose a unique ID.`, 'rose'); return; }
     const idChanged = newId !== (reg.superAdminId || 'SUPER-01').toUpperCase();
-    if (!idChanged && !np) { showToast('Update Admin ID or enter a new password to save.', 'amber'); return; }
+    if (!idChanged && !np && !newRecKey) { showToast('Update Admin ID, password, or recovery key to save.', 'amber'); return; }
     reg.superAdminId = newId;
     if (np) reg.superAdminPin = np;
+    if (newRecKey) reg.recoveryKey = newRecKey;
     saveSuperRegistry(reg);
     saveLocalSession({ type: 'super', adminId: reg.superAdminId });
     document.getElementById('sa-new-pin').value = '';
-    showToast(idChanged && np ? `Super Admin ID (${newId}) & Password updated!` : (idChanged ? `Super Admin ID updated to ${newId}!` : 'Super Admin Password updated!'), 'emerald');
+    if (recKeyEl) recKeyEl.value = '';
+    showToast('Super Admin credentials updated!', 'emerald');
   });
+
+  // Super Admin Password Reset (Verified via Master Recovery Key or Supabase Project Ref before custom key is set)
+  const superForgotBtn = document.getElementById('super-forgot-btn');
+  if (superForgotBtn) {
+    superForgotBtn.addEventListener('click', () => {
+      openModal('Reset Super Admin Password', `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-600">Enter your <strong>Master Recovery Key</strong> (or your Supabase Project Reference ID if you haven't set a custom Recovery Key yet) to reset your Super Admin password.</p>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="sa-rst-key">Master Recovery Key / Project Ref</label>
+            <input id="sa-rst-key" type="password" autocomplete="off" placeholder="Enter recovery key or Supabase project ref" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="sa-rst-id">New Super Admin ID (Optional — leave blank to keep current)</label>
+            <input id="sa-rst-id" type="text" autocomplete="off" placeholder="Optional new Admin ID" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1" for="sa-rst-pin">New Password</label>
+              <input id="sa-rst-pin" type="password" autocomplete="new-password" placeholder="Min 4 chars" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1" for="sa-rst-pin2">Confirm New Password</label>
+              <input id="sa-rst-pin2" type="password" autocomplete="new-password" placeholder="Re-enter password" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+            </div>
+          </div>
+          <p id="sa-rst-err" class="hidden text-xs font-semibold text-rose-600"></p>
+        </div>
+      `, `
+        <button id="sa-rst-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cancel</button>
+        <button id="sa-rst-submit" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-extrabold">Reset Super Admin Password</button>
+      `);
+      document.getElementById('sa-rst-cancel').addEventListener('click', closeModal);
+      document.getElementById('sa-rst-submit').addEventListener('click', async () => {
+        const key = document.getElementById('sa-rst-key').value.trim();
+        const newIdRaw = document.getElementById('sa-rst-id').value;
+        const p1 = document.getElementById('sa-rst-pin').value.trim();
+        const p2 = document.getElementById('sa-rst-pin2').value.trim();
+        const errEl = document.getElementById('sa-rst-err');
+        const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
+
+        if (!key) { showErr('Enter your Master Recovery Key or Supabase Project Ref.'); return; }
+        if (p1.length < 4) { showErr('New password must be at least 4 characters.'); return; }
+        if (p1 !== p2) { showErr('Passwords do not match.'); return; }
+
+        const newId = newIdRaw.trim() ? normalizeUniqueId(newIdRaw) : '';
+        if (newId && newId.length < 3) { showErr('New Super Admin ID must be at least 3 characters.'); return; }
+
+        // Try hardened Edge API first
+        const edgeRes = await callEdgeApi('super_reset_password', { recoveryKey: key, newId, newPin: p1 });
+        if (edgeRes && !edgeRes.unavailable) {
+          if (!edgeRes.ok) { showErr(edgeRes.error || 'Invalid recovery key.'); return; }
+          closeModal();
+          showToast(`Super Admin password reset! Sign in with ID: ${edgeRes.superAdminId}`, 'emerald');
+          return;
+        }
+
+        // Standard Supabase / Local fallback
+        const reg = await syncSuperRegistryFromCloud();
+        const cfg = getCloudConfig();
+        const projectRef = (() => {
+          try { return new URL(cfg.url).hostname.split('.')[0]; } catch (e) { return ''; }
+        })();
+        const expectedKey = reg.recoveryKey || projectRef;
+        if (!expectedKey || key !== expectedKey) {
+          showErr('Invalid Recovery Key. Check your Master Recovery Key or Supabase Project Ref.');
+          return;
+        }
+        if (newId) {
+          const conflict = (reg.crushers || []).some(c =>
+            (c.code || '').toUpperCase() === newId ||
+            (c.ownerEmpId || '').toUpperCase() === newId ||
+            (Array.isArray(c.empIds) && c.empIds.some(id => (id || '').toUpperCase() === newId))
+          );
+          if (conflict) { showErr(`ID "${newId}" is already used by a crusher or employee.`); return; }
+          reg.superAdminId = newId;
+        }
+        reg.superAdminPin = p1;
+        saveSuperRegistry(reg);
+        closeModal();
+        showToast(`Super Admin password reset! Sign in with ID: ${reg.superAdminId}`, 'emerald');
+      });
+    });
+  }
 
   function updateClock() {
     const el = document.getElementById('live-ist-clock');

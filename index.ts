@@ -362,9 +362,42 @@ Deno.serve(async (req) => {
       );
       if (conflict) return json({ error: `ID "${newId}" is already used by a crusher or employee.` }, 409);
 
+      const newRecKey = String(body.recoveryKey || '').trim();
+      if (newRecKey && newRecKey.length < 6) return json({ error: 'Recovery key must be at least 6 characters.' }, 400);
       reg.superAdminId = newId;
       if (newPin) reg.superAdminPin = newPin;
+      if (newRecKey) reg.recoveryKey = newRecKey;
       await saveRegistry(reg, 'SUPER-ADMIN');
+      return json({ ok: true, superAdminId: reg.superAdminId });
+    }
+
+    if (action === 'super_reset_password') {
+      const providedKey = String(body.recoveryKey || '').trim();
+      const newId = body.newId ? normId(body.newId) : '';
+      const newPin = String(body.newPin || '').trim();
+      if (!providedKey) return json({ error: 'Recovery key is required.' }, 400);
+      if (newPin.length < 4) return json({ error: 'New password must be at least 4 characters.' }, 400);
+      if (newId && newId.length < 3) return json({ error: 'New Admin ID must be at least 3 characters.' }, 400);
+
+      const reg = await getRegistry();
+      const projectRef = (() => { try { return new URL(supabaseUrl).hostname.split('.')[0]; } catch { return ''; } })();
+      const envKey = Deno.env.get('SUPER_ADMIN_RECOVERY_KEY') || '';
+      const expectedKey = reg.recoveryKey || envKey || projectRef;
+      if (!expectedKey || providedKey !== expectedKey) {
+        return json({ error: 'Invalid Master Recovery Key.' }, 401);
+      }
+      if (newId) {
+        const conflict = (reg.crushers || []).some((c: any) =>
+          normId(c.code) === newId ||
+          normId(c.ownerEmpId) === newId ||
+          (Array.isArray(c.empIds) && c.empIds.some((id: string) => normId(id) === newId))
+        );
+        if (conflict) return json({ error: `ID "${newId}" is already used by a crusher or employee.` }, 409);
+        reg.superAdminId = newId;
+      }
+      reg.superAdminPin = newPin;
+      await saveRegistry(reg, 'SUPER-ADMIN-RESET');
+      await db.from('erp_sessions').delete().eq('session_type', 'super');
       return json({ ok: true, superAdminId: reg.superAdminId });
     }
 
