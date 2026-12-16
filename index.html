@@ -89,29 +89,31 @@
         </div>
         <div>
           <p class="text-xs font-semibold uppercase tracking-widest text-amber-400">StonePulse ERP</p>
-          <h2 class="text-lg font-bold text-white">StonePulse Operations Portal</h2>
+          <h2 id="lock-portal-title" class="text-lg font-bold text-white">StonePulse Operations Portal</h2>
         </div>
       </div>
 
-      <!-- Mode Tabs: Crusher Login vs Isolated Super-Admin -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-800 mb-4">
+      <!-- Mode Tabs: Crusher Login vs Isolated Super-Admin (Hidden on Crusher-Bound PWA) -->
+      <div id="auth-mode-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-800 mb-4">
         <button id="auth-tab-crusher" type="button" class="py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">Crusher Login</button>
         <button id="auth-tab-super" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Super Admin</button>
       </div>
 
       <!-- Crusher Owner / Staff Login Form -->
       <div id="auth-panel-crusher">
-        <p class="text-xs text-slate-400 mb-3.5">Enter your assigned <strong class="text-slate-200">Crusher Code</strong>, <strong class="text-slate-200">Employee ID</strong>, and <strong class="text-slate-200">Personal PIN</strong>. Account switching is disabled.</p>
-        <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-crusher-input">Crusher Code (e.g. NAAGAMALE)</label>
-        <input id="lock-crusher-input" type="text" value="NAAGAMALE" placeholder="NAAGAMALE" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-empid-input">Employee ID (Owner: OWN-01, Staff: MGR-02 / OP-03)</label>
-        <input id="lock-empid-input" type="text" autocomplete="username" value="OWN-01" placeholder="OWN-01" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-pin-input">6-Digit Personal PIN</label>
-        <input id="lock-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full mb-4 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-center text-lg tracking-[0.4em] font-mono-num text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <p id="lock-panel-desc" class="text-xs text-slate-400 mb-3.5">Enter your assigned <strong class="text-slate-200">Crusher Code</strong>, <strong class="text-slate-200">Employee ID</strong>, and <strong class="text-slate-200">PIN</strong>. Account switching is disabled.</p>
+        <div id="lock-crusher-wrap">
+          <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-crusher-input">Crusher Code</label>
+          <input id="lock-crusher-input" type="text" autocomplete="off" value="" placeholder="Enter crusher code" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-empid-input">Employee ID</label>
+        <input id="lock-empid-input" type="text" autocomplete="off" value="" placeholder="Enter employee ID" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="lock-pin-input">PIN / Password</label>
+        <input id="lock-pin-input" type="password" autocomplete="off" value="" placeholder="Enter PIN / password" class="w-full mb-4 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         <p id="lock-error" class="hidden text-xs text-rose-400 mb-3"></p>
         <button id="unlock-btn" type="button" class="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
           <i data-lucide="unlock" class="w-4 h-4"></i>
-          <span>Sign In to Crusher</span>
+          <span id="unlock-btn-label">Sign In to Crusher</span>
         </button>
       </div>
 
@@ -121,9 +123,9 @@
           <strong>Strict Isolation:</strong> Super Admin can provision and suspend crusher units only. Super Admin <strong>cannot</strong> log into or view any crusher's accounts, rates, or operational data.
         </div>
         <label class="block text-xs font-medium text-slate-300 mb-1" for="super-id-input">Super Admin ID</label>
-        <input id="super-id-input" type="text" value="SUPER-01" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        <label class="block text-xs font-medium text-slate-300 mb-1" for="super-pin-input">Super Admin 6-Digit PIN (Default: 777777)</label>
-        <input id="super-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full mb-4 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-center text-lg tracking-[0.4em] font-mono-num text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <input id="super-id-input" type="text" autocomplete="off" value="" placeholder="Enter admin ID" class="w-full mb-3 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num uppercase text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="super-pin-input">PIN / Password</label>
+        <input id="super-pin-input" type="password" autocomplete="off" value="" placeholder="Enter PIN / password" class="w-full mb-4 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm font-mono-num text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         <p id="super-error" class="hidden text-xs text-rose-400 mb-3"></p>
         <button id="super-login-btn" type="button" class="w-full min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
           <i data-lucide="server-cog" class="w-4 h-4"></i>
@@ -133,7 +135,10 @@
 
       <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
         <span>StonePulse • Zero Cross-Tenant Access</span>
-        <span class="font-mono-num">Single-Device Lock</span>
+        <div class="flex items-center gap-2">
+          <button id="unbind-crusher-btn" type="button" class="hidden text-[11px] text-slate-500 hover:text-amber-400 underline transition">Switch Unit</button>
+          <span class="font-mono-num">Single-Device Lock</span>
+        </div>
       </div>
     </div>
   </div>
@@ -210,17 +215,17 @@
             NS
           </div>
           <div class="min-w-0">
-            <h1 id="sidebar-brand-name" class="text-sm font-extrabold tracking-tight text-white truncate">NAAGAMALE ERP</h1>
+            <h1 id="sidebar-brand-name" class="text-sm font-extrabold tracking-tight text-white truncate">STONEPULSE ERP</h1>
             <p id="sidebar-brand-sub" class="text-[11px] text-slate-400 truncate">Stone Crushers &amp; M-Sand</p>
           </div>
         </div>
         <div class="mt-3 flex items-center justify-between gap-2 bg-slate-800/80 rounded-lg px-2.5 py-1.5 border border-slate-700/70">
           <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">UNIT</span>
-          <span id="sidebar-crusher-code" class="text-[11px] font-mono-num text-emerald-300 font-bold">NAAGAMALE</span>
+          <span id="sidebar-crusher-code" class="text-[11px] font-mono-num text-emerald-300 font-bold">UNASSIGNED</span>
         </div>
         <div class="mt-1.5 flex items-center justify-between gap-2 bg-slate-800/80 rounded-lg px-2.5 py-1.5 border border-slate-700/70">
           <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">GSTIN</span>
-          <span id="sidebar-brand-gstin" class="text-[11px] font-mono-num text-amber-300 font-semibold">29AABCN4821K1Z5</span>
+          <span id="sidebar-brand-gstin" class="text-[11px] font-mono-num text-amber-300 font-semibold">GSTIN NOT SET</span>
         </div>
       </div>
 
@@ -277,7 +282,7 @@
               </div>
               <p class="text-[11px] text-slate-500 truncate">
                 <span id="live-ist-clock" class="font-mono-num">15-Dec-2026 • IST</span>
-                <span id="header-plant-loc" class="hidden sm:inline"> • Kanakapura Taluk, KA (29)</span>
+                <span id="header-plant-loc" class="hidden sm:inline"> • StonePulse Cloud</span>
               </p>
             </div>
           </div>
@@ -377,34 +382,119 @@
   // =========================================================================
   // 1. CONSTANTS, RBAC MATRIX & GROUNDED INITIAL DATA (FROM ERP BLUEPRINT)
   // =========================================================================
-  const ACTIVE_CRUSHER_KEY = 'naagamale_active_crusher_v1';
-  const SUPER_REG_KEY = 'naagamale_super_registry_v1';
-  let activeCrusherCode = (() => {
-    try { return (localStorage.getItem(ACTIVE_CRUSHER_KEY) || 'NAAGAMALE').toUpperCase(); } catch (e) { return 'NAAGAMALE'; }
+  const ACTIVE_CRUSHER_KEY = 'stonepulse_active_crusher_v1';
+  const BOUND_CRUSHER_KEY = 'stonepulse_bound_crusher_v1';
+  const SUPER_REG_KEY = 'stonepulse_super_registry_v1';
+
+  let boundCrusherCode = (() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('unbind') === '1' || params.get('portal') === '1') {
+        localStorage.removeItem(BOUND_CRUSHER_KEY);
+        return '';
+      }
+      const fromUrl = (params.get('crusher') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (fromUrl) {
+        localStorage.setItem(BOUND_CRUSHER_KEY, fromUrl);
+        localStorage.setItem(ACTIVE_CRUSHER_KEY, fromUrl);
+        return fromUrl;
+      }
+      return (localStorage.getItem(BOUND_CRUSHER_KEY) || '').trim().toUpperCase();
+    } catch (e) { return ''; }
   })();
+
+  let activeCrusherCode = (() => {
+    try { return (boundCrusherCode || localStorage.getItem(ACTIVE_CRUSHER_KEY) || '').toUpperCase(); } catch (e) { return ''; }
+  })();
+
+  function getDirectCrusherUrl(code) {
+    const clean = (code || activeCrusherCode || '').trim().toUpperCase();
+    try {
+      const u = new URL(window.location.href);
+      u.search = '?crusher=' + encodeURIComponent(clean);
+      u.hash = '';
+      return u.toString();
+    } catch (e) {
+      return '?crusher=' + encodeURIComponent(clean);
+    }
+  }
+
+  function applyDynamicCrusherManifest(code) {
+    const clean = (code || boundCrusherCode || '').trim().toUpperCase();
+    if (!clean || !window.location.protocol.startsWith('http')) return;
+    try {
+      const baseUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
+      const manifestObj = {
+        name: 'StonePulse ERP',
+        short_name: 'StonePulse',
+        description: 'StonePulse direct unit internal ERP PWA',
+        start_url: baseUrl + '?crusher=' + encodeURIComponent(clean),
+        scope: baseUrl,
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: baseUrl + 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: baseUrl + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const blobUrl = URL.createObjectURL(blob);
+      let link = document.querySelector('link[rel="manifest"]');
+      if (link) link.setAttribute('href', blobUrl);
+    } catch (e) {}
+  }
+
+  function applyLoginBindingUI() {
+    const tabs = document.getElementById('auth-mode-tabs');
+    const superPanel = document.getElementById('auth-panel-super');
+    const crusherPanel = document.getElementById('auth-panel-crusher');
+    const crusherWrap = document.getElementById('lock-crusher-wrap');
+    const titleEl = document.getElementById('lock-portal-title');
+    const descEl = document.getElementById('lock-panel-desc');
+    const btnLabel = document.getElementById('unlock-btn-label');
+    const unbindBtn = document.getElementById('unbind-crusher-btn');
+
+    if (boundCrusherCode) {
+      if (tabs) tabs.classList.add('hidden');
+      if (superPanel) superPanel.classList.add('hidden');
+      if (crusherPanel) crusherPanel.classList.remove('hidden');
+      if (crusherWrap) crusherWrap.classList.add('hidden');
+      if (titleEl) titleEl.textContent = 'Staff & Owner Sign In';
+      if (descEl) descEl.innerHTML = 'Enter your assigned <strong class="text-slate-200">Employee ID</strong> and <strong class="text-slate-200">PIN</strong>. Account switching is disabled.';
+      if (btnLabel) btnLabel.textContent = 'Sign In';
+      if (unbindBtn) unbindBtn.classList.remove('hidden');
+      applyDynamicCrusherManifest(boundCrusherCode);
+    } else {
+      if (tabs) tabs.classList.remove('hidden');
+      if (crusherWrap) crusherWrap.classList.remove('hidden');
+      if (titleEl) titleEl.textContent = 'StonePulse Operations Portal';
+      if (descEl) descEl.innerHTML = 'Enter your assigned <strong class="text-slate-200">Crusher Code</strong>, <strong class="text-slate-200">Employee ID</strong>, and <strong class="text-slate-200">PIN</strong>. Account switching is disabled.';
+      if (btnLabel) btnLabel.textContent = 'Sign In to Crusher';
+      if (unbindBtn) unbindBtn.classList.add('hidden');
+    }
+  }
   function getStorageKey(code) {
-    return 'naagamale_erp_pwa_v1_' + (code || activeCrusherCode || 'NAAGAMALE').toUpperCase();
+    return 'stonepulse_erp_pwa_v1_' + (code || activeCrusherCode || 'DEFAULT').toUpperCase();
   }
   const STORAGE_KEY = getStorageKey(activeCrusherCode);
   const PLANT_INFO = {
-    name: 'NAAGAMALE STONE CRUSHERS & M-SAND UNIT',
-    address: 'Sy. No. 142/B, Quarry Road, Kanakapura Taluk, Karnataka (29)',
-    gstin: '29AABCN4821K1Z5',
-    pan: 'AABCN4821K',
-    phone: '+91-98450-XXXXX',
-    stateCode: '29',
-    managerPin: '888888',
-    ownerPin: '999999',
-    operatorPin: '123456'
+    name: 'StonePulse Crusher Unit',
+    address: 'Update Plant Address in Settings',
+    gstin: '29XXXXXXXXXXXXX',
+    pan: 'XXXXXXXXXX',
+    phone: '+91-00000-00000',
+    stateCode: '29'
   };
 
   const ROLES = [
-    { id: 'owner', name: 'Owner / Managing Partner', short: 'Owner', user: 'Rajeshwar Gowda', empId: 'OWN-01', perms: ['command','weighbridge','billing','fleet','fuel','hr','settings','audit'] },
-    { id: 'manager', name: 'Plant Manager', short: 'Manager', user: 'Prakash Rao', empId: 'MGR-02', perms: ['command','weighbridge','billing','fleet','fuel','hr','audit'] },
-    { id: 'weighbridge', name: 'Weighbridge Operator', short: 'Weigh Op', user: 'Suresh M.', empId: 'OP-03', perms: ['weighbridge','fleet'] },
-    { id: 'billing', name: 'Billing & Accounts Clerk', short: 'Billing', user: 'Kavitha N.', empId: 'ACC-04', perms: ['billing','fleet','command'] },
-    { id: 'fuel', name: 'Fuel & Store Keeper', short: 'Fuel/Store', user: 'Manjunath S.', empId: 'STR-05', perms: ['fuel','fleet'] },
-    { id: 'hr', name: 'Site Supervisor / HR', short: 'HR/Site', user: 'Deepak K.', empId: 'HR-06', perms: ['hr','command'] }
+    { id: 'owner', name: 'Owner / Managing Partner', short: 'Owner', user: 'Owner', empId: 'OWN-01', perms: ['command','weighbridge','billing','fleet','fuel','hr','settings','audit'] },
+    { id: 'manager', name: 'Plant Manager', short: 'Manager', user: 'Plant Manager', empId: 'MGR-02', perms: ['command','weighbridge','billing','fleet','fuel','hr','audit'] },
+    { id: 'weighbridge', name: 'Weighbridge Operator', short: 'Weigh Op', user: 'Operator', empId: 'OP-03', perms: ['weighbridge','fleet'] },
+    { id: 'billing', name: 'Billing & Accounts Clerk', short: 'Billing', user: 'Billing Clerk', empId: 'ACC-04', perms: ['billing','fleet','command'] },
+    { id: 'fuel', name: 'Fuel & Store Keeper', short: 'Fuel/Store', user: 'Store Keeper', empId: 'STR-05', perms: ['fuel','fleet'] },
+    { id: 'hr', name: 'Site Supervisor / HR', short: 'HR/Site', user: 'Site Supervisor', empId: 'HR-06', perms: ['hr','command'] }
   ];
 
   const NAV_ITEMS = [
@@ -437,7 +527,7 @@
       currentStaffId: 'STF-01',
       company: {
         name: PLANT_INFO.name,
-        shortName: 'NAAGAMALE ERP',
+        shortName: 'STONEPULSE ERP',
         subtitle: 'Stone Crushers & M-Sand',
         address: PLANT_INFO.address,
         gstin: PLANT_INFO.gstin,
@@ -445,14 +535,7 @@
         phone: PLANT_INFO.phone,
         stateCode: PLANT_INFO.stateCode
       },
-      staffAccounts: [
-        { id: 'STF-01', name: 'Rajeshwar Gowda', empId: 'OWN-01', roleId: 'owner', phone: '+91-98450-11001', pin: '999999', active: true, deviceBound: 'Owner Mobile + HQ Web' },
-        { id: 'STF-02', name: 'Prakash Rao', empId: 'MGR-02', roleId: 'manager', phone: '+91-98450-11002', pin: '888888', active: true, deviceBound: 'Plant Tab #01' },
-        { id: 'STF-03', name: 'Suresh M.', empId: 'OP-03', roleId: 'weighbridge', phone: '+91-98450-11003', pin: '123456', active: true, deviceBound: 'Weighbridge PC-01' },
-        { id: 'STF-04', name: 'Kavitha N.', empId: 'ACC-04', roleId: 'billing', phone: '+91-98450-11004', pin: '123456', active: true, deviceBound: 'Billing Desk #01' },
-        { id: 'STF-05', name: 'Manjunath S.', empId: 'STR-05', roleId: 'fuel', phone: '+91-98450-11005', pin: '123456', active: true, deviceBound: 'Store Phone #02' },
-        { id: 'STF-06', name: 'Deepak K.', empId: 'HR-06', roleId: 'hr', phone: '+91-98450-11006', pin: '123456', active: true, deviceBound: 'Site Phone #03' }
-      ],
+      staffAccounts: [],
       isOffline: false,
       offlineQueue: [],
       dayLocked: false,
@@ -489,7 +572,7 @@
         eodTime: '20:30',
         customDigestTimes: '06:00, 12:00, 18:00, 00:00',
         ownerWhatsapp: '+91-98450-11001',
-        ownerEmail: 'owner@naagamalecrushers.in',
+        ownerEmail: '',
         vpnAllowlistEnabled: true,
         vpnAllowlistIp: '103.42.88.14/32, 10.8.0.0/24',
         sessionTimeoutMin: 30,
@@ -501,7 +584,7 @@
         { id: 'P-02', name: 'Kaveri Highway Builders LLP', gstin: '29AAFCK8821M1Z9', stateCode: '29', phone: '+91-99002-74821', creditLimit: 800000, outstanding: 785000, overdueDays: 22, rateAdj: -20 },
         { id: 'P-03', name: 'Hosur ReadyMix Concrete Systems', gstin: '33AABCH4519Q1Z4', stateCode: '33', phone: '+91-94431-66204', creditLimit: 1200000, outstanding: 310000, overdueDays: 0, rateAdj: 30 },
         { id: 'P-04', name: 'Nandi Civil Contractors', gstin: '29ABJPN9102R1Z7', stateCode: '29', phone: '+91-98860-51903', creditLimit: 500000, outstanding: 112000, overdueDays: 0, rateAdj: 0 },
-        { id: 'P-05', name: 'Own Quarry Intake (Internal)', gstin: '29AABCN4821K1Z5', stateCode: '29', phone: '+91-98450-XXXXX', creditLimit: 9999999, outstanding: 0, overdueDays: 0, rateAdj: 0 }
+        { id: 'P-05', name: 'Own Quarry Intake (Internal)', gstin: '29XXXXXXXXXXXXX', stateCode: '29', phone: '+91-00000-00000', creditLimit: 9999999, outstanding: 0, overdueDays: 0, rateAdj: 0 }
       ],
       vehicles: [
         { id: 'V-01', regNo: 'KA-05-MN-7842', category: 'Buyer Truck', type: '12-Wheel Tipper', partyId: 'P-01', rfidTag: 'RFID-88412', baselineTareKg: 11380, driver: 'Ramesh K.', driverPhone: '+91-98801-XXXXX', rcDays: 240, fcDays: 68, insDays: 112, pucDays: 45, permitDays: 19, blacklisted: false, baselineMileage: 3.4, unit: 'km/L', onDuty: true },
@@ -716,7 +799,7 @@
   function loadState(code) {
     const key = getStorageKey(code || activeCrusherCode);
     try {
-      const raw = localStorage.getItem(key) || localStorage.getItem('naagamale_erp_pwa_v1');
+      const raw = localStorage.getItem(key);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.tickets && parsed.vehicles) {
@@ -727,7 +810,7 @@
     return createDefaultState();
   }
 
-  const CLOUD_CFG_KEY = 'naagamale_supabase_cfg_v1';
+  const CLOUD_CFG_KEY = 'stonepulse_supabase_cfg_v1';
   let supaClient = null;
   let supaChannel = null;
   let cloudStatus = 'local'; // local | connecting | connected | error
@@ -745,7 +828,7 @@ create table if not exists public.erp_store (
 
 create table if not exists public.audit_events (
   id bigserial primary key,
-  plant_id text not null default 'naagamale-main',
+  plant_id text not null default 'stonepulse-main',
   actor text,
   event_type text,
   detail text,
@@ -767,7 +850,7 @@ create policy "internal_audit_events_all" on public.audit_events
 alter publication supabase_realtime add table public.erp_store;`;
 
   function getCloudConfig() {
-    const fromWindow = (typeof window !== 'undefined' && window.NAAGAMALE_CLOUD_CONFIG) ? window.NAAGAMALE_CLOUD_CONFIG : {};
+    const fromWindow = (typeof window !== 'undefined' && (window.STONEPULSE_CLOUD_CONFIG || window.NAAGAMALE_CLOUD_CONFIG)) ? (window.STONEPULSE_CLOUD_CONFIG || window.NAAGAMALE_CLOUD_CONFIG) : {};
     let saved = {};
     try {
       const raw = localStorage.getItem(CLOUD_CFG_KEY);
@@ -776,13 +859,13 @@ alter publication supabase_realtime add table public.erp_store;`;
     return {
       url: (saved.url || fromWindow.SUPABASE_URL || 'https://anfagqyaytrdaffejlkf.supabase.co').trim(),
       anonKey: (saved.anonKey || fromWindow.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZmFncXlheXRyZGFmZmVqbGtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTc4NDMsImV4cCI6MjExMjk3Mzg0M30.FTssgwCylJKMr_9a7fw6Yk0wiCtRQoUTGXs-uPgzfB0').trim(),
-      plantId: activeCrusherCode === 'NAAGAMALE' ? (saved.plantId || fromWindow.PLANT_ID || 'naagamale-main').trim() : ('crusher-' + activeCrusherCode.toLowerCase())
+      plantId: activeCrusherCode ? ('crusher-' + activeCrusherCode.toLowerCase()) : (saved.plantId || fromWindow.PLANT_ID || 'stonepulse-main').trim()
     };
   }
 
   function saveCloudConfig(url, anonKey, plantId) {
     try {
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim(), plantId: (plantId || 'naagamale-main').trim() }));
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim(), plantId: (plantId || 'stonepulse-main').trim() }));
     } catch (e) {}
   }
 
@@ -974,7 +1057,7 @@ alter publication supabase_realtime add table public.erp_store;`;
   function getCompany() {
     return Object.assign({
       name: PLANT_INFO.name,
-      shortName: 'NAAGAMALE ERP',
+      shortName: 'STONEPULSE ERP',
       subtitle: 'Stone Crushers & M-Sand',
       address: PLANT_INFO.address,
       gstin: PLANT_INFO.gstin,
@@ -1672,7 +1755,7 @@ alter publication supabase_realtime add table public.erp_store;`;
               </div>
               ${tareBlocked && !selectedVehicle.blacklisted ? `
                 <div class="mt-2.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                  <input id="wb-override-pin" type="password" maxlength="6" placeholder="Plant Manager PIN (888888)" class="flex-1 min-h-[38px] rounded-lg border border-amber-400 bg-white px-3 text-xs font-mono-num" />
+                  <input id="wb-override-pin" type="password" placeholder="Enter Manager PIN" class="flex-1 min-h-[38px] rounded-lg border border-amber-400 bg-white px-3 text-xs font-mono-num" />
                   <span class="text-[11px] text-amber-800 font-medium">Hidden ballast/water-tank check required.</span>
                 </div>
               ` : ''}
@@ -1870,10 +1953,10 @@ alter publication supabase_realtime add table public.erp_store;`;
         if (blocked) {
           const pinEl = document.getElementById('wb-override-pin');
           if (!pinEl || pinEl.value.trim() !== getManagerPin() && pinEl.value.trim() !== getOwnerPin()) {
-            showToast('Tare deviation exceeds ±2.5%/±150 kg! Enter Plant Manager PIN (888888) to override.', 'rose');
+            showToast('Tare deviation exceeds ±2.5%/±150 kg! Manager PIN required to override.', 'rose');
             return;
           }
-          overrideBy = 'Prakash Rao (MGR-02 PIN Override)';
+          overrideBy = 'Manager PIN Override';
           addAudit('TARE_OVERRIDE', `Pass 1 tare variance ${diffKg} kg (${diffPct.toFixed(2)}%) on ${v.regNo} approved via Manager PIN.`, 'critical');
         }
         const nextNum = 42 + state.tickets.length;
@@ -2141,8 +2224,8 @@ alter publication supabase_realtime add table public.erp_store;`;
         const tid = btn.dataset.overrideCredit;
         openModal('Owner / Manager Credit Override', `
           <p class="text-xs text-slate-600 mb-3">Authorize credit limit / overdue block override for ticket <span class="font-mono-num font-bold text-slate-900">${tid}</span>.</p>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Enter Owner PIN (999999) or Manager PIN (888888)</label>
-          <input id="credit-override-pin" type="password" maxlength="6" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono-num text-sm" placeholder="••••••" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Owner or Manager PIN</label>
+          <input id="credit-override-pin" type="password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono-num text-sm" placeholder="Enter PIN" />
         `, `
           <button id="cancel-credit-ov" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
           <button id="confirm-credit-ov" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Approve &amp; Generate Bill</button>
@@ -2151,7 +2234,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         document.getElementById('confirm-credit-ov').addEventListener('click', () => {
           const pin = document.getElementById('credit-override-pin').value.trim();
           if (pin !== getOwnerPin() && pin !== getManagerPin()) {
-            showToast('Invalid PIN. Use 999999 (Owner) or 888888 (Manager).', 'rose');
+            showToast('Invalid authorization PIN.', 'rose');
             return;
           }
           closeModal();
@@ -2233,7 +2316,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Naagamale_GSTR1_Tally_Export_20261215.csv';
+    a.download = `${activeCrusherCode || 'StonePulse'}_GSTR1_Tally_Export_${new Date().toISOString().slice(0,10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2730,6 +2813,23 @@ alter publication supabase_realtime add table public.erp_store;`;
           </div>
         </div>
 
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="text-sm font-extrabold text-slate-900">Direct Crusher App Link (Staff PWA Install)</h4>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${boundCrusherCode === activeCrusherCode ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${boundCrusherCode === activeCrusherCode ? 'THIS DEVICE BOUND' : 'SHAREABLE'}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Share this link with your staff. Installing StonePulse from this link locks the app directly to your unit's Employee ID &amp; PIN login screen.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="copy-direct-crusher-link" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="link" class="w-4 h-4"></i>
+              <span>Copy Direct App Link</span>
+            </button>
+            ${boundCrusherCode !== activeCrusherCode ? `<button id="bind-this-device-btn" type="button" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold transition">Bind This Device</button>` : ''}
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -3023,7 +3123,7 @@ alter publication supabase_realtime add table public.erp_store;`;
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1" for="dig-email">Owner / CA Email Digest</label>
-              <input id="dig-email" type="email" value="${s.ownerEmail || 'owner@naagamalecrushers.in'}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" />
+              <input id="dig-email" type="email" value="${s.ownerEmail || ''}" placeholder="owner@example.com" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" />
             </div>
           </div>
           <div class="pt-2 flex flex-wrap gap-2">
@@ -3069,7 +3169,7 @@ alter publication supabase_realtime add table public.erp_store;`;
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1" for="supa-plant">Plant Workspace ID</label>
-              <input id="supa-plant" type="text" value="${cCfg.plantId}" placeholder="naagamale-main" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num font-bold" />
+              <input id="supa-plant" type="text" value="${cCfg.plantId}" placeholder="crusher-unit" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num font-bold" />
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -3201,6 +3301,27 @@ alter publication supabase_realtime add table public.erp_store;`;
           showToast('Company logo updated across app & printed slips!', 'emerald');
         };
         reader.readAsDataURL(file);
+      });
+    }
+    const copyDirectBtn = document.getElementById('copy-direct-crusher-link');
+    if (copyDirectBtn) {
+      copyDirectBtn.addEventListener('click', () => {
+        const url = getDirectCrusherUrl(activeCrusherCode);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('Direct crusher app link copied!', 'emerald')).catch(() => fallbackCopy(url));
+        } else {
+          fallbackCopy(url);
+        }
+      });
+    }
+    const bindDevBtn = document.getElementById('bind-this-device-btn');
+    if (bindDevBtn) {
+      bindDevBtn.addEventListener('click', () => {
+        boundCrusherCode = activeCrusherCode;
+        try { localStorage.setItem(BOUND_CRUSHER_KEY, boundCrusherCode); } catch (e) {}
+        applyLoginBindingUI();
+        renderActiveTab();
+        showToast('This device is now bound directly to your crusher login!', 'emerald');
       });
     }
     const logoRemove = document.getElementById('owner-logo-remove');
@@ -3477,7 +3598,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       supaConnectBtn.addEventListener('click', () => {
         const u = document.getElementById('supa-url').value.trim();
         const k = document.getElementById('supa-key').value.trim();
-        const p = document.getElementById('supa-plant').value.trim() || 'naagamale-main';
+        const p = document.getElementById('supa-plant').value.trim() || 'stonepulse-main';
         saveCloudConfig(u, k, p);
         initSupabaseSync(true);
       });
@@ -3499,7 +3620,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Naagamale_ERP_Backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `${activeCrusherCode || 'StonePulse'}_ERP_Backup_${new Date().toISOString().slice(0,10)}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3551,7 +3672,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = 'Naagamale_Weighbridge_Register.csv';
+        a.href = url; a.download = `${activeCrusherCode || 'StonePulse'}_Weighbridge_Register.csv`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
         showToast('Downloaded Weighbridge Register CSV.', 'emerald');
       });
@@ -3567,7 +3688,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = 'Naagamale_Fuel_Audit_Log.csv';
+        a.href = url; a.download = `${activeCrusherCode || 'StonePulse'}_Fuel_Audit_Log.csv`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
         showToast('Downloaded Fuel Audit CSV.', 'emerald');
       });
@@ -3589,8 +3710,8 @@ alter publication supabase_realtime add table public.erp_store;`;
               </select>
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Owner PIN (Current: default 999999)</label>
-              <input id="reset-owner-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+              <label class="block font-bold text-slate-700 mb-1">Owner PIN</label>
+              <input id="reset-owner-pin" type="password" placeholder="Enter Owner PIN" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 font-mono-num" />
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Type <span class="font-mono-num text-rose-700">RESET</span> to confirm</label>
@@ -3654,7 +3775,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     } else {
       openModal('Unlock Day-Lock (Tamper Audit Logged)', `
         <p class="text-xs text-slate-600 mb-3">Unlocking a closed shift fires an instant tamper audit alert with Owner ID.</p>
-        <input id="unlock-day-pin" type="password" maxlength="6" placeholder="Owner PIN (999999)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono-num text-sm" />
+        <input id="unlock-day-pin" type="password" placeholder="Enter Owner PIN" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono-num text-sm" />
       `, `
         <button id="ud-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
         <button id="ud-confirm" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Unlock Shift</button>
@@ -3662,7 +3783,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       document.getElementById('ud-cancel').addEventListener('click', closeModal);
       document.getElementById('ud-confirm').addEventListener('click', () => {
         if (document.getElementById('unlock-day-pin').value.trim() !== getOwnerPin()) {
-          showToast('Invalid Owner PIN (Demo: 999999)', 'rose');
+          showToast('Invalid Owner PIN.', 'rose');
           return;
         }
         state.dayLocked = false;
@@ -4084,6 +4205,8 @@ alter publication supabase_realtime add table public.erp_store;`;
   document.getElementById('mobile-sync-btn').addEventListener('click', toggleOfflineMode);
   document.getElementById('flush-queue-btn').addEventListener('click', flushOfflineQueue);
   document.getElementById('desktop-lock-btn').addEventListener('click', () => {
+    document.getElementById('lock-crusher-input').value = '';
+    document.getElementById('lock-empid-input').value = '';
     document.getElementById('lock-pin-input').value = '';
     document.getElementById('lock-error').classList.add('hidden');
     document.getElementById('lock-screen').classList.remove('hidden');
@@ -4103,9 +4226,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     return {
       superAdminId: 'SUPER-01',
       superAdminPin: '777777',
-      crushers: [
-        { code: 'NAAGAMALE', name: 'Naagamale Stone Crushers & M-Sand Unit', active: true, createdAt: '15-Dec-2026' }
-      ]
+      crushers: []
     };
   }
 
@@ -4145,6 +4266,10 @@ alter publication supabase_realtime add table public.erp_store;`;
     const reg = loadSuperRegistry();
     const listEl = document.getElementById('sa-crushers-list');
     if (!listEl) return;
+    if (!reg.crushers.length) {
+      listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No crusher units provisioned yet. Use the form above to create your first crusher unit.</div>`;
+      return;
+    }
     listEl.innerHTML = reg.crushers.map(c => `
       <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -4155,14 +4280,27 @@ alter publication supabase_realtime add table public.erp_store;`;
           </div>
           <div class="text-[11px] text-slate-400 mt-1">Provisioned: ${c.createdAt} &bull; Operational data &amp; accounts: <span class="text-slate-300 font-semibold">Locked / Private to Crusher</span></div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button data-sa-link="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300">Copy Direct App Link</button>
           <button data-sa-rename="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Edit Name</button>
-          <button data-sa-toggle="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}">
+          <button data-sa-toggle="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold ${c.active ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}">
             ${c.active ? 'Suspend License' : 'Activate License'}
           </button>
+          <button data-sa-delete="${c.code}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300">Delete</button>
         </div>
       </div>
     `).join('');
+    document.querySelectorAll('[data-sa-link]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const url = getDirectCrusherUrl(btn.dataset.saLink);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast(`Direct install link copied for ${btn.dataset.saLink}`, 'emerald')).catch(() => fallbackCopy(url));
+        } else {
+          fallbackCopy(url);
+        }
+      });
+    });
+
     document.querySelectorAll('[data-sa-rename]').forEach(btn => {
       btn.addEventListener('click', () => {
         const reg2 = loadSuperRegistry();
@@ -4201,6 +4339,22 @@ alter publication supabase_realtime add table public.erp_store;`;
         showToast(`${target.code} ${target.active ? 'activated' : 'suspended'}`, target.active ? 'emerald' : 'amber');
       });
     });
+
+    document.querySelectorAll('[data-sa-delete]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.dataset.saDelete;
+        const reg2 = loadSuperRegistry();
+        reg2.crushers = reg2.crushers.filter(x => x.code !== code);
+        saveSuperRegistry(reg2);
+        try { localStorage.removeItem(getStorageKey(code)); } catch (e) {}
+        if (activeCrusherCode === code) {
+          activeCrusherCode = '';
+          try { localStorage.removeItem(ACTIVE_CRUSHER_KEY); } catch (e) {}
+        }
+        renderSuperAdminList();
+        showToast(`Removed crusher ${code} from registry.`, 'slate');
+      });
+    });
   }
 
   // Auth Tab Switcher (Crusher Login vs Super Admin)
@@ -4217,15 +4371,31 @@ alter publication supabase_realtime add table public.erp_store;`;
     document.getElementById('auth-tab-crusher').className = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
   });
 
-  // Crusher Sign-In (Multi-Crusher + Owner/Staff Personal PIN)
+  // Unbind device from single-crusher direct mode
+  const unbindCrusherBtn = document.getElementById('unbind-crusher-btn');
+  if (unbindCrusherBtn) {
+    unbindCrusherBtn.addEventListener('click', () => {
+      boundCrusherCode = '';
+      try { localStorage.removeItem(BOUND_CRUSHER_KEY); } catch (e) {}
+      try {
+        const u = new URL(window.location.href);
+        u.search = '';
+        window.history.replaceState({}, '', u.toString());
+      } catch (e) {}
+      applyLoginBindingUI();
+      showToast('Device unbound. Enter Crusher Code to sign in.', 'slate');
+    });
+  }
+
+  // Crusher Sign-In (Multi-Crusher + Bound Single-Crusher Direct Mode)
   document.getElementById('unlock-btn').addEventListener('click', async () => {
-    const crusherCode = document.getElementById('lock-crusher-input').value.trim().toUpperCase();
+    const crusherCode = (boundCrusherCode || document.getElementById('lock-crusher-input').value.trim()).toUpperCase();
     const empId = document.getElementById('lock-empid-input').value.trim().toUpperCase();
     const pin = document.getElementById('lock-pin-input').value.trim();
     const err = document.getElementById('lock-error');
 
     if (!crusherCode || !empId || !pin) {
-      err.textContent = 'Enter Crusher Code, Employee ID, and 6-digit PIN.';
+      err.textContent = boundCrusherCode ? 'Enter Employee ID and PIN.' : 'Enter Crusher Code, Employee ID, and PIN.';
       err.classList.remove('hidden');
       return;
     }
@@ -4258,19 +4428,22 @@ alter publication supabase_realtime add table public.erp_store;`;
       return;
     }
     if (pin !== staff.pin) {
-      err.textContent = 'Invalid 6-digit personal PIN. Cross-account access is blocked.';
+      err.textContent = 'Invalid PIN. Cross-account access is blocked.';
       err.classList.remove('hidden');
       return;
     }
     err.classList.add('hidden');
     state.currentStaffId = staff.id;
     state.currentRole = staff.roleId;
+    document.getElementById('lock-crusher-input').value = '';
+    document.getElementById('lock-empid-input').value = '';
     document.getElementById('lock-pin-input').value = '';
     document.getElementById('lock-screen').classList.add('hidden');
     addAudit('SESSION_LOGIN', `[${crusherCode}] ${staff.name} (${staff.empId}) authenticated.`);
     saveState();
+    applyDynamicCrusherManifest(crusherCode);
     renderShell();
-    showToast(`Signed in to ${crusherCode} as ${staff.name}`, 'emerald');
+    showToast(`Signed in as ${staff.name}`, 'emerald');
   });
 
   // Super Admin Isolated Sign-In (Zero Crusher Data/Account Access)
@@ -4285,6 +4458,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       return;
     }
     err.classList.add('hidden');
+    document.getElementById('super-id-input').value = '';
     document.getElementById('super-pin-input').value = '';
     document.getElementById('lock-screen').classList.add('hidden');
     document.getElementById('super-admin-screen').classList.remove('hidden');
@@ -4372,13 +4546,17 @@ alter publication supabase_realtime add table public.erp_store;`;
     }
   }
 
-  // Boot
+  // Boot — require authentication if no active crusher or staff session is set
+  applyLoginBindingUI();
   updateClock();
+  if (!activeCrusherCode || !(state.staffAccounts || []).some(s => s.id === state.currentStaffId && s.active)) {
+    document.getElementById('lock-screen').classList.remove('hidden');
+  }
   renderShell();
   initSupabaseSync(false);
 })();
 
-  // PWA Service Worker & Native Install Prompt
+  // PWA Service Worker & Native Install Prompt (Auto-binds installed app to current crusher)
   let deferredInstallPrompt = null;
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
@@ -4395,10 +4573,15 @@ alter publication supabase_realtime add table public.erp_store;`;
   if (pwaInstallBtn) {
     pwaInstallBtn.addEventListener('click', async () => {
       if (!deferredInstallPrompt) return;
+      if (activeCrusherCode) {
+        boundCrusherCode = activeCrusherCode;
+        try { localStorage.setItem(BOUND_CRUSHER_KEY, boundCrusherCode); } catch (e) {}
+        applyLoginBindingUI();
+      }
       deferredInstallPrompt.prompt();
       const choice = await deferredInstallPrompt.userChoice;
       if (choice && choice.outcome === 'accepted') {
-        showToast('StonePulse installed as a PWA app!', 'emerald');
+        showToast('StonePulse installed and bound directly to your unit!', 'emerald');
       }
       deferredInstallPrompt = null;
       pwaInstallBtn.classList.add('hidden');

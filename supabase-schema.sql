@@ -1,6 +1,4 @@
--- Naagamale Stone Crushers & M-Sand Unit ERP — Supabase Live Sync Schema
--- Paste this entire script into Supabase -> SQL Editor -> New Query -> Run
-
+-- StonePulse Multi-Crusher ERP — Supabase Live Sync Schema
 create table if not exists public.erp_store (
   id text primary key,
   payload jsonb not null,
@@ -10,13 +8,16 @@ create table if not exists public.erp_store (
 
 create table if not exists public.audit_events (
   id bigserial primary key,
-  plant_id text not null default 'naagamale-main',
+  plant_id text not null default 'stonepulse-main',
   actor text,
   event_type text,
   detail text,
   severity text default 'info',
   created_at timestamptz not null default now()
 );
+
+create index if not exists idx_audit_events_plant_created
+  on public.audit_events (plant_id, created_at desc);
 
 alter table public.erp_store enable row level security;
 alter table public.audit_events enable row level security;

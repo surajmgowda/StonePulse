@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stonepulse-erp-pwa-v1';
+const CACHE_NAME = 'stonepulse-erp-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,6 +38,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html')))
   );
 });
