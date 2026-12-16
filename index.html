@@ -198,13 +198,22 @@
         <div id="sa-crushers-list" class="divide-y divide-slate-800"></div>
       </div>
 
-      <!-- Super Admin PIN Change -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-xs">
-        <div class="flex-1">
-          <label class="block text-slate-300 font-bold mb-1" for="sa-new-pin">Update Super Admin PIN / Password</label>
-          <input id="sa-new-pin" type="password" autocomplete="new-password" placeholder="Enter new PIN or password (min 4 chars)" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
+      <!-- Super Admin Credentials (Admin ID & Password) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs">
+        <h3 class="text-sm font-extrabold text-white">Super Admin Credentials</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1" for="sa-new-id">Super Admin ID</label>
+            <input id="sa-new-id" type="text" autocomplete="off" placeholder="Enter unique Super Admin ID" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num uppercase text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1" for="sa-new-pin">New PIN / Password (Optional)</label>
+            <input id="sa-new-pin" type="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full min-h-[40px] rounded-xl bg-slate-800 border border-slate-700 px-3 font-mono-num text-white" />
+          </div>
         </div>
-        <button id="sa-save-pin-btn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold">Update Super Admin Password</button>
+        <div class="flex justify-end">
+          <button id="sa-save-pin-btn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold">Update Admin ID &amp; Password</button>
+        </div>
       </div>
     </div>
   </div>
@@ -397,6 +406,33 @@
   const ACTIVE_CRUSHER_KEY = 'stonepulse_active_crusher_v1';
   const BOUND_CRUSHER_KEY = 'stonepulse_bound_crusher_v1';
   const SUPER_REG_KEY = 'stonepulse_super_registry_v1';
+  const SESSION_KEY = 'stonepulse_session_v1';
+
+  function readLocalSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function saveLocalSession(payload) {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ ...payload, lastActivityAt: Date.now() }));
+    } catch (e) {}
+  }
+  let lastSessionTouch = 0;
+  function touchLocalSession(force) {
+    const now = Date.now();
+    if (!force && now - lastSessionTouch < 15000) return;
+    lastSessionTouch = now;
+    const sess = readLocalSession();
+    if (sess) {
+      sess.lastActivityAt = now;
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) {}
+    }
+  }
+  function clearLocalSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
 
   let boundCrusherCode = (() => {
     try {
@@ -468,6 +504,41 @@
   }
   function isStrongOwnerPassword(pwd) {
     return typeof pwd === 'string' && pwd.length >= 4 && /[A-Za-z]/.test(pwd) && /\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd);
+  }
+  function normalizeUniqueId(raw) {
+    return (raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  }
+  function checkUniqueEmployeeId(candidateRaw, excludeStaffId, regObj) {
+    const clean = normalizeUniqueId(candidateRaw);
+    if (!clean || clean.length < 3) return { ok: false, reason: 'Employee ID must be at least 3 characters (A-Z, 0-9, -, _).' };
+    const reg = regObj || loadSuperRegistry();
+    if (clean === (reg.superAdminId || 'SUPER-01').toUpperCase()) {
+      return { ok: false, reason: `Employee ID "${clean}" is reserved.` };
+    }
+    if ((reg.crushers || []).some(c => (c.code || '').toUpperCase() === clean)) {
+      return { ok: false, reason: `Employee ID "${clean}" conflicts with an existing Crusher ID.` };
+    }
+    if ((state.staffAccounts || []).some(s => s.id !== excludeStaffId && (s.empId || '').toUpperCase() === clean)) {
+      return { ok: false, reason: `Employee ID "${clean}" is already assigned to another staff member in this unit.` };
+    }
+    const currCode = (activeCrusherCode || '').toUpperCase();
+    for (const c of (reg.crushers || [])) {
+      if ((c.code || '').toUpperCase() === currCode) continue;
+      if ((c.ownerEmpId || '').toUpperCase() === clean || (Array.isArray(c.empIds) && c.empIds.some(id => (id || '').toUpperCase() === clean))) {
+        return { ok: false, reason: `Employee ID "${clean}" is already in use by another crusher account. Choose a unique ID.` };
+      }
+    }
+    return { ok: true, id: clean };
+  }
+  function syncCrusherEmpIdsToRegistry(regObj) {
+    const reg = regObj || loadSuperRegistry();
+    const currCode = (activeCrusherCode || '').toUpperCase();
+    const tenant = (reg.crushers || []).find(c => (c.code || '').toUpperCase() === currCode);
+    if (!tenant) return;
+    tenant.empIds = (state.staffAccounts || []).map(s => (s.empId || '').toUpperCase()).filter(Boolean);
+    const ownerAcc = (state.staffAccounts || []).find(s => s.roleId === 'owner');
+    if (ownerAcc && ownerAcc.empId) tenant.ownerEmpId = ownerAcc.empId.toUpperCase();
+    saveSuperRegistry(reg);
   }
   function getStorageKey(code) {
     return 'stonepulse_erp_pwa_v1_' + (code || activeCrusherCode || 'DEFAULT').toUpperCase();
@@ -3265,7 +3336,7 @@ alter publication supabase_realtime add table public.erp_store;`;
                   <div class="text-[11px] text-slate-500 mt-1 font-mono-num">${st.phone} &bull; Device: ${st.deviceBound} &bull; PIN: ••••${st.pin.slice(-2)}</div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button data-staff-edit="${st.id}" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold">Edit Name / Details</button>
+                  <button data-staff-edit="${st.id}" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold">Edit ID / Details</button>
                   <button data-staff-pin="${st.id}" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Change PIN</button>
                   ${st.roleId !== 'owner' ? `
                     <button data-staff-toggle="${st.id}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold ${st.active ? 'bg-amber-100 hover:bg-amber-200 text-amber-950' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'}">${st.active ? 'Suspend' : 'Activate'}</button>
@@ -3637,32 +3708,40 @@ alter publication supabase_realtime add table public.erp_store;`;
           <div class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="block font-bold mb-1">Full Name</label><input id="ns-name" type="text" placeholder="e.g., Ravi Kumar" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" /></div>
+              <div><label class="block font-bold mb-1">Unique Employee ID</label><input id="ns-empid" type="text" autocomplete="off" placeholder="e.g., UNIT1-MGR01" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase font-bold" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="block font-bold mb-1">RBAC Role</label><select id="ns-role" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 bg-white font-semibold">${ROLES.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}</select></div>
+              <div><label class="block font-bold mb-1">Login PIN / Password</label><input id="ns-pin" type="password" autocomplete="new-password" placeholder="Min 4 chars" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="block font-bold mb-1">Phone Number</label><input id="ns-phone" type="text" placeholder="+91-98450-XXXXX" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" /></div>
-              <div><label class="block font-bold mb-1">Login PIN / Password</label><input id="ns-pin" type="password" autocomplete="new-password" placeholder="Min 4 chars" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" /></div>
+              <div><label class="block font-bold mb-1">Bound Device Label</label><input id="ns-device" type="text" value="Mobile PWA (Device-Bound)" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" /></div>
             </div>
-            <div><label class="block font-bold mb-1">Bound Device Label</label><input id="ns-device" type="text" value="Mobile PWA (Device-Bound)" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" /></div>
           </div>
         `, `
           <button id="ns-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Cancel</button>
           <button id="ns-save" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Create Account</button>
         `);
         document.getElementById('ns-cancel').addEventListener('click', closeModal);
-        document.getElementById('ns-save').addEventListener('click', () => {
+        document.getElementById('ns-save').addEventListener('click', async () => {
           const name = document.getElementById('ns-name').value.trim();
+          const rawEmpId = document.getElementById('ns-empid').value;
           const roleId = document.getElementById('ns-role').value;
           const phone = document.getElementById('ns-phone').value.trim() || '+91-98450-00000';
           const pin = document.getElementById('ns-pin').value.trim();
           const deviceBound = document.getElementById('ns-device').value.trim() || 'Mobile PWA';
           if (!name) { showToast('Enter staff full name', 'rose'); return; }
+          if (roleId === 'owner' && !isStrongOwnerPassword(pin)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
           if (pin.length < 4) { showToast('PIN / Password must be at least 4 characters', 'rose'); return; }
-          const seq = (state.staffAccounts.length + 1).toString().padStart(2, '0');
-          const empId = roleId.slice(0, 3).toUpperCase() + '-' + seq;
+          const reg = await syncSuperRegistryFromCloud();
+          const check = checkUniqueEmployeeId(rawEmpId, null, reg);
+          if (!check.ok) { showToast(check.reason, 'rose'); return; }
+          const empId = check.id;
           state.staffAccounts.push({ id: 'STF-' + Date.now(), name, empId, roleId, phone, pin, active: true, deviceBound });
           addAudit('STAFF_CREATED', `Owner created staff account ${name} (${empId}) with role ${roleId}.`);
           saveState();
+          syncCrusherEmpIdsToRegistry(reg);
           closeModal();
           renderShell();
           showToast(`Staff account ${name} (${empId}) created`, 'emerald');
@@ -3674,7 +3753,7 @@ alter publication supabase_realtime add table public.erp_store;`;
       btn.addEventListener('click', () => {
         const st = state.staffAccounts.find(x => x.id === btn.dataset.staffEdit);
         if (!st) return;
-        openModal(`Edit Staff Account — ${st.empId}`, `
+        openModal(`Edit Account — ${st.empId}`, `
           <div class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -3682,10 +3761,20 @@ alter publication supabase_realtime add table public.erp_store;`;
                 <input id="es-name" type="text" value="${st.name}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-semibold" />
               </div>
               <div>
+                <label class="block font-bold mb-1">Unique Employee ID</label>
+                <input id="es-empid" type="text" value="${st.empId}" autocomplete="off" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num uppercase font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
                 <label class="block font-bold mb-1">RBAC Role</label>
                 <select id="es-role" ${st.roleId === 'owner' ? 'disabled' : ''} class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 bg-white font-semibold ${st.roleId === 'owner' ? 'opacity-60' : ''}">
                   ${ROLES.map(r => `<option value="${r.id}" ${r.id === st.roleId ? 'selected' : ''}>${r.name}</option>`).join('')}
                 </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">New PIN / Password (Optional)</label>
+                <input id="es-pin" type="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3694,13 +3783,9 @@ alter publication supabase_realtime add table public.erp_store;`;
                 <input id="es-phone" type="text" value="${st.phone}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
               </div>
               <div>
-                <label class="block font-bold mb-1">New PIN / Password (Optional)</label>
-                <input id="es-pin" type="password" autocomplete="new-password" placeholder="Leave blank to keep current" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3 font-mono-num" />
+                <label class="block font-bold mb-1">Bound Device Label</label>
+                <input id="es-device" type="text" value="${st.deviceBound}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" />
               </div>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Bound Device Label</label>
-              <input id="es-device" type="text" value="${st.deviceBound}" class="w-full min-h-[40px] rounded-xl border border-slate-300 px-3" />
             </div>
           </div>
         `, `
@@ -3708,24 +3793,31 @@ alter publication supabase_realtime add table public.erp_store;`;
           <button id="es-save" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Save Changes</button>
         `);
         document.getElementById('es-cancel').addEventListener('click', closeModal);
-        document.getElementById('es-save').addEventListener('click', () => {
+        document.getElementById('es-save').addEventListener('click', async () => {
           const newName = document.getElementById('es-name').value.trim();
+          const rawEmpId = document.getElementById('es-empid').value;
           const newRole = document.getElementById('es-role').value;
           const newPhone = document.getElementById('es-phone').value.trim() || st.phone;
           const newPin = document.getElementById('es-pin').value.trim();
           const newDevice = document.getElementById('es-device').value.trim() || st.deviceBound;
-          if (!newName) { showToast('Staff name cannot be empty', 'rose'); return; }
+          if (!newName) { showToast('Name cannot be empty', 'rose'); return; }
           if (newPin) {
             if (st.roleId === 'owner' && !isStrongOwnerPassword(newPin)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
             if (newPin.length < 4) { showToast('PIN / Password must be at least 4 characters', 'rose'); return; }
           }
+          const reg = await syncSuperRegistryFromCloud();
+          const check = checkUniqueEmployeeId(rawEmpId, st.id, reg);
+          if (!check.ok) { showToast(check.reason, 'rose'); return; }
+          const oldEmpId = st.empId;
           st.name = newName;
+          st.empId = check.id;
           if (st.roleId !== 'owner') st.roleId = newRole;
           st.phone = newPhone;
           st.deviceBound = newDevice;
           if (newPin) st.pin = newPin;
-          addAudit('STAFF_UPDATED', `Updated staff profile ${st.name} (${st.empId})${newPin ? ' + PIN changed' : ''}.`);
+          addAudit('STAFF_UPDATED', `Updated account ${st.name} (${oldEmpId !== st.empId ? oldEmpId + ' -> ' + st.empId : st.empId})${newPin ? ' + PIN changed' : ''}.`);
           saveState();
+          syncCrusherEmpIdsToRegistry(reg);
           closeModal();
           renderShell();
           showToast(`Updated ${st.name} (${st.empId})`, 'emerald');
@@ -3783,6 +3875,7 @@ alter publication supabase_realtime add table public.erp_store;`;
         state.staffAccounts = state.staffAccounts.filter(x => x.id !== st.id);
         addAudit('STAFF_DELETED', `Owner removed staff account ${st.name} (${st.empId}).`, 'critical');
         saveState();
+        syncCrusherEmpIdsToRegistry();
         renderShell();
         showToast(`Deleted account ${st.name}`, 'rose');
       });
@@ -4504,6 +4597,7 @@ alter publication supabase_realtime add table public.erp_store;`;
   document.getElementById('mobile-sync-btn').addEventListener('click', toggleOfflineMode);
   document.getElementById('flush-queue-btn').addEventListener('click', flushOfflineQueue);
   function lockScreen(reasonMsg) {
+    clearLocalSession();
     isAuthenticated = false;
     state.currentStaffId = null;
     const appShell = document.getElementById('app-shell');
@@ -4574,6 +4668,8 @@ alter publication supabase_realtime add table public.erp_store;`;
 
   function renderSuperAdminList() {
     const reg = loadSuperRegistry();
+    const saIdInput = document.getElementById('sa-new-id');
+    if (saIdInput) saIdInput.value = reg.superAdminId || 'SUPER-01';
     const listEl = document.getElementById('sa-crushers-list');
     if (!listEl) return;
     if (!reg.crushers.length) {
@@ -4803,6 +4899,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     lastActivityAt = Date.now();
     state.currentStaffId = staff.id;
     state.currentRole = staff.roleId;
+    saveLocalSession({ type: 'crusher', crusherCode, staffId: staff.id });
     document.getElementById('lock-crusher-input').value = '';
     document.getElementById('lock-empid-input').value = '';
     document.getElementById('lock-pin-input').value = '';
@@ -4829,6 +4926,7 @@ alter publication supabase_realtime add table public.erp_store;`;
     }
     err.classList.add('hidden');
     lastActivityAt = Date.now();
+    saveLocalSession({ type: 'super', adminId: id });
     document.getElementById('super-id-input').value = '';
     document.getElementById('super-pin-input').value = '';
     document.getElementById('lock-screen').classList.add('hidden');
@@ -4838,6 +4936,7 @@ alter publication supabase_realtime add table public.erp_store;`;
   });
 
   document.getElementById('super-signout-btn').addEventListener('click', () => {
+    clearLocalSession();
     document.getElementById('super-admin-screen').classList.add('hidden');
     document.getElementById('lock-screen').classList.remove('hidden');
   });
@@ -4851,10 +4950,14 @@ alter publication supabase_realtime add table public.erp_store;`;
     const ownerPin = document.getElementById('sa-owner-pin').value.trim();
     if (!code || !name || !ownerName) { showToast('Enter Crusher Code, Name, and Owner Name.', 'rose'); return; }
     if (!isStrongOwnerPassword(ownerPin)) { showToast('Owner password must include letters, numbers, and a symbol (min 4 chars).', 'rose'); return; }
-    const reg = loadSuperRegistry();
-    if (reg.crushers.some(c => c.code === code)) { showToast('Crusher Code already exists.', 'rose'); return; }
+    const reg = await syncSuperRegistryFromCloud();
+    if (reg.crushers.some(c => (c.code || '').toUpperCase() === code)) { showToast('Crusher Code already exists.', 'rose'); return; }
+    if (ownerEmpId === code || ownerEmpId === (reg.superAdminId || 'SUPER-01').toUpperCase() || reg.crushers.some(c => (c.ownerEmpId || '').toUpperCase() === ownerEmpId || (Array.isArray(c.empIds) && c.empIds.some(id => (id || '').toUpperCase() === ownerEmpId)))) {
+      showToast(`Owner Employee ID "${ownerEmpId}" is already in use. Choose a unique ID.`, 'rose');
+      return;
+    }
 
-    reg.crushers.push({ code, name, ownerEmpId, active: true, createdAt: '16-Dec-2026' });
+    reg.crushers.push({ code, name, ownerEmpId, empIds: [ownerEmpId], active: true, createdAt: '16-Dec-2026' });
     saveSuperRegistry(reg);
 
     // Seed isolated blank tenant state with ONLY the initial Owner account (no Super-Admin backdoor)
@@ -4913,14 +5016,26 @@ alter publication supabase_realtime add table public.erp_store;`;
     });
   });
 
-  document.getElementById('sa-save-pin-btn').addEventListener('click', () => {
+  document.getElementById('sa-save-pin-btn').addEventListener('click', async () => {
+    const newId = normalizeUniqueId(document.getElementById('sa-new-id').value);
     const np = document.getElementById('sa-new-pin').value.trim();
-    if (np.length < 4) { showToast('Super Admin PIN / Password must be at least 4 characters.', 'rose'); return; }
-    const reg = loadSuperRegistry();
-    reg.superAdminPin = np;
+    if (!newId || newId.length < 3) { showToast('Super Admin ID must be at least 3 characters (A-Z, 0-9, -, _).', 'rose'); return; }
+    if (np && np.length < 4) { showToast('Super Admin PIN / Password must be at least 4 characters.', 'rose'); return; }
+    const reg = await syncSuperRegistryFromCloud();
+    const conflict = (reg.crushers || []).some(c =>
+      (c.code || '').toUpperCase() === newId ||
+      (c.ownerEmpId || '').toUpperCase() === newId ||
+      (Array.isArray(c.empIds) && c.empIds.some(id => (id || '').toUpperCase() === newId))
+    );
+    if (conflict) { showToast(`ID "${newId}" is already used by a crusher or employee. Choose a unique ID.`, 'rose'); return; }
+    const idChanged = newId !== (reg.superAdminId || 'SUPER-01').toUpperCase();
+    if (!idChanged && !np) { showToast('Update Admin ID or enter a new password to save.', 'amber'); return; }
+    reg.superAdminId = newId;
+    if (np) reg.superAdminPin = np;
     saveSuperRegistry(reg);
+    saveLocalSession({ type: 'super', adminId: reg.superAdminId });
     document.getElementById('sa-new-pin').value = '';
-    showToast('Super Admin PIN updated!', 'emerald');
+    showToast(idChanged && np ? `Super Admin ID (${newId}) & Password updated!` : (idChanged ? `Super Admin ID updated to ${newId}!` : 'Super Admin Password updated!'), 'emerald');
   });
 
   function updateClock() {
@@ -5035,6 +5150,8 @@ alter publication supabase_realtime add table public.erp_store;`;
   // 15-Minute Inactivity Auto-Logout (covers Crusher & Super Admin sessions, including mobile sleep)
   function recordUserActivity() {
     lastActivityAt = Date.now();
+    const saOpen = !document.getElementById('super-admin-screen').classList.contains('hidden');
+    if (isAuthenticated || saOpen) touchLocalSession(false);
   }
   ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click', 'input'].forEach(evt => {
     window.addEventListener(evt, recordUserActivity, { passive: true });
@@ -5055,14 +5172,66 @@ alter publication supabase_realtime add table public.erp_store;`;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkInactivityTimeout(); });
   window.addEventListener('focus', checkInactivityTimeout);
 
-  // Boot — ALWAYS require explicit login on page open/refresh (no auto-login)
+  // Boot — keep active device session across refreshes; require explicit login when fresh, logged out, or timed out
   isAuthenticated = false;
   state.currentStaffId = null;
   applyLoginBindingUI();
   updateClock();
-  document.getElementById('lock-screen').classList.remove('hidden');
-  renderShell();
-  initSupabaseSync(false);
+  (async function bootSession() {
+    const sess = readLocalSession();
+    const urlCrusher = (() => {
+      try { return (new URLSearchParams(window.location.search).get('crusher') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''); } catch (e) { return ''; }
+    })();
+
+    if (sess && sess.type === 'crusher' && sess.crusherCode && sess.staffId && (!urlCrusher || urlCrusher === sess.crusherCode.toUpperCase())) {
+      const targetCode = sess.crusherCode.toUpperCase();
+      if (targetCode !== activeCrusherCode) {
+        activeCrusherCode = targetCode;
+        try { localStorage.setItem(ACTIVE_CRUSHER_KEY, activeCrusherCode); } catch (e) {}
+        state = loadState(activeCrusherCode);
+      }
+      const timeoutMin = Math.max(1, Number((state.settings && state.settings.sessionTimeoutMin) || 15));
+      if (Date.now() - (sess.lastActivityAt || 0) < timeoutMin * 60 * 1000) {
+        let staff = (state.staffAccounts || []).find(s => s.id === sess.staffId && s.active);
+        if (!staff) {
+          await initSupabaseSync(false);
+          staff = (state.staffAccounts || []).find(s => s.id === sess.staffId && s.active);
+        }
+        if (staff) {
+          isAuthenticated = true;
+          lastActivityAt = Date.now();
+          state.currentStaffId = staff.id;
+          state.currentRole = staff.roleId;
+          touchLocalSession(true);
+          document.getElementById('lock-screen').classList.add('hidden');
+          const appShell = document.getElementById('app-shell');
+          if (appShell) appShell.classList.remove('hidden');
+          renderShell();
+          initSupabaseSync(false);
+          return;
+        }
+      }
+      clearLocalSession();
+    } else if (sess && sess.type === 'super' && !urlCrusher) {
+      if (Date.now() - (sess.lastActivityAt || 0) < 15 * 60 * 1000) {
+        lastActivityAt = Date.now();
+        touchLocalSession(true);
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('super-admin-screen').classList.remove('hidden');
+        await syncSuperRegistryFromCloud();
+        renderSuperAdminList();
+        lucide.createIcons();
+        return;
+      }
+      clearLocalSession();
+    }
+
+    document.getElementById('lock-screen').classList.remove('hidden');
+    const appShell = document.getElementById('app-shell');
+    if (appShell) appShell.classList.add('hidden');
+    renderShell();
+    initSupabaseSync(false);
+  })();
 
   // PWA Service Worker & Native Install Prompt (Inside IIFE so all state/modal helpers are in scope)
   let deferredInstallPrompt = window.__deferredInstallPrompt || null;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stonepulse-erp-pwa-v16';
+const CACHE_NAME = 'stonepulse-erp-pwa-v17';
 const APP_SHELL = [
   './',
   './index.html',
